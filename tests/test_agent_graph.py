@@ -169,3 +169,86 @@ async def test_postgres_interrupt_survives_new_pool_and_graph():
         response = issue_approval(stored.values, settings)
         resolved = await graph.ainvoke(Command(resume=response), config)
         assert resolved["status"] == "approved"
+
+
+async def test_budget_exhaustion_records_case_and_never_reaches_approval(monkeypatch):
+    """Unit fakes: the replanner hits a resource cap; the run ends cleanly at `record`."""
+    from disputedesk.security.limits import BudgetExceeded
+
+    case = generate()["dev"][0]
+    settings = Settings(_env_file=None)
+    visited, approvals, submitted = [], [], []
+
+    class FakeActor:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def run(self, *args, **kwargs):
+            return ActorResult(
+                success=True,
+                actions=1,
+                evidence=ExtractionResult(
+                    key=K.DISPUTE,
+                    source_url="http://localhost:8103/disputes/D-0001",
+                    grounding=GroundingResult(data=case["dispute"], usable=True),
+                ),
+            )
+
+    async def fake_plan(state, settings, revise=False):
+        visited.append("replan" if revise else "plan")
+        if revise:
+            raise BudgetExceeded("Run LLM-call limit reached")
+        p = {"version": 1, "revision_reason": "Unit fake", "steps": []}
+        return {"plan": p, "plans": [p], "replans": 0}
+
+    async def fake_execute(state, session):
+        return {}
+
+    def fake_verify(state):
+        return {
+            "rule_result": {
+                "status": "missing",
+                "strategy": "compelling_evidence",
+                "missing": ["prior_transactions"],
+                "contradictions": [],
+                "explanation": "Unit fake",
+            }
+        }
+
+    async def fail(*args, **kwargs):
+        raise AssertionError("must not run after budget exhaustion")
+
+    def fake_approval(state, settings):
+        approvals.append(True)
+        return {}
+
+    async def fake_submit(*args):
+        submitted.append(True)
+        return {"status": "submitted"}
+
+    async def fake_flush():
+        pass
+
+    for name, function in {
+        "BrowserActor": FakeActor,
+        "plan_evidence": fake_plan,
+        "execute_plan": fake_execute,
+        "verify_evidence": fake_verify,
+        "explain_decision": fail,
+        "draft_packet": fail,
+        "approval_node": fake_approval,
+        "submit_packet": fake_submit,
+        "flush_current": fake_flush,
+    }.items():
+        monkeypatch.setattr("disputedesk.agent.graph." + name, function)
+    graph = build_graph(
+        settings, FakePool(), SimpleNamespace(), RunBudget(), checkpointer=InMemorySaver()
+    )
+    state = await graph.ainvoke(
+        {"thread_id": "test-budget", "dispute_id": case["dispute"]["dispute_id"]},
+        config={"configurable": {"thread_id": "test-budget"}},
+    )
+    assert visited == ["plan", "replan"]
+    assert state["status"] == "budget_exhausted"
+    assert not approvals and not submitted
+    assert "__interrupt__" not in state

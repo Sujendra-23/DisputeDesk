@@ -14,10 +14,10 @@ from disputedesk.browser.extract import ExtractionResult, extract_evidence
 from disputedesk.browser.session import BrowserSession
 from disputedesk.browser.snapshot import Snapshot, snapshot_page
 from disputedesk.events import emit
-from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json
+from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json, failure_reason
 from disputedesk.schemas import Dispute, EvidenceKey
 from disputedesk.security.browser_policy import PolicyViolation
-from disputedesk.security.grounding import bind_order_reference
+from disputedesk.security.grounding import bind_order_reference, bind_target_order
 from disputedesk.security.pii import mask
 
 
@@ -136,8 +136,13 @@ class BrowserActor:
         extract_key: EvidenceKey,
         page: Page | None = None,
         verified_dispute: Dispute | None = None,
+        target_order_id: str | None = None,
     ) -> ActorResult:
-        """Stop on grounded evidence, explicit failure, or the per-step action limit."""
+        """Stop on grounded evidence, explicit failure, or the per-step action limit.
+
+        target_order_id binds a distinct_orders extraction to the order that a grounded
+        payment page mapped the charge to; any other order page is rejected with feedback.
+        """
         if page is None:
             await self.session.open_site(site)
         page = page or self.session.page
@@ -225,8 +230,8 @@ class BrowserActor:
                 action = await asyncio.to_thread(
                     complete_json, "fast", system, user, BrowserAction, 1200
                 )
-            except (LLMOutputError, LLMRequestError):
-                feedback = "model output invalid"
+            except (LLMOutputError, LLMRequestError) as error:
+                feedback = failure_reason(error)
                 emit("browser.action.refused", {"step_id": self.step_id, "reason": feedback})
                 continue
             signature = (
@@ -307,6 +312,17 @@ class BrowserActor:
                             reference=reference,
                             require_reference=needs_reference,
                         )
+                    if key == EvidenceKey.DISTINCT_ORDERS and target_order_id:
+                        extracted = [
+                            (row.get("order") or {}).get("order_id")
+                            for row in evidence.grounding.data or []
+                        ]
+                        evidence.grounding = bind_target_order(evidence.grounding, target_order_id)
+                        if not evidence.grounding.usable and extracted:
+                            raise PolicyViolation(
+                                f"Wrong order page: you extracted {', '.join(map(str, extracted))};"
+                                f" the target order is {target_order_id}. Go to that order's page."
+                            )
                     feedback = f"Extracted {key.value}; grounded={evidence.grounding.passed}."
                     if evidence.grounding.passed and key == extract_key:
                         emit(
@@ -431,9 +447,9 @@ class BrowserActor:
                 history.append(action.model_dump(mode="json"))
                 screenshot = await self.session.screenshot()
                 emit("browser.action", {"action": action.action, "screenshot": screenshot})
-            except (LLMOutputError, LLMRequestError):
-                emit("browser.action.refused", {"reason": "model output invalid"})
-                history.append({"refused": "model output invalid"})
+            except (LLMOutputError, LLMRequestError) as error:
+                emit("browser.action.refused", {"reason": failure_reason(error)})
+                history.append({"refused": failure_reason(error)})
             except (PolicyViolation, Error) as error:
                 reason = (
                     str(error) if isinstance(error, PolicyViolation) else "Browser action failed"

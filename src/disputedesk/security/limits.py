@@ -16,17 +16,24 @@ class BudgetExceeded(RuntimeError):
 
 @dataclass
 class RunBudget:
-    """Count every physical LLM request, including errors and repairs."""
+    """Count every answered LLM request, including errors and repairs.
+
+    Provider rate-limit rejections (HTTP 429) carry no tokens and no cost, so they
+    are counted separately in ``rate_limited`` and bounded by wall time instead.
+    """
 
     max_llm_calls: int = 80
     max_tokens: int = 400_000
-    max_seconds: float = 900
+    max_seconds: float = 1800
     max_browser_actions_per_step: int = 12
+    max_cost_usd: float = 0.50
     clock: Callable[[], float] = field(default=monotonic, repr=False)
     calls: int = field(default=0, init=False)
     prompt_tokens: int = field(default=0, init=False)
     completion_tokens: int = field(default=0, init=False)
     latency_seconds: float = field(default=0, init=False)
+    rate_limited: int = field(default=0, init=False)
+    cost_usd: float = field(default=0.0, init=False)
     call_records: list[dict] = field(default_factory=list, init=False)
     browser_actions: dict[str, int] = field(default_factory=dict, init=False)
     started_at: float = field(init=False)
@@ -39,6 +46,7 @@ class RunBudget:
                 self.max_tokens,
                 self.max_seconds,
                 self.max_browser_actions_per_step,
+                self.max_cost_usd,
             )
             <= 0
         ):
@@ -52,6 +60,7 @@ class RunBudget:
             max_tokens=settings.max_tokens_per_run,
             max_seconds=settings.max_run_seconds,
             max_browser_actions_per_step=settings.max_browser_actions_per_step,
+            max_cost_usd=settings.max_openai_usd_per_run,
         )
 
     @property
@@ -68,6 +77,8 @@ class RunBudget:
             raise BudgetExceeded("Run wall-time limit reached")
         if self.tokens >= self.max_tokens:
             raise BudgetExceeded("Run token limit reached")
+        if self.cost_usd >= self.max_cost_usd:
+            raise BudgetExceeded("Run paid-provider cost limit reached")
 
     def start_call(self) -> None:
         with self._lock:
@@ -76,19 +87,29 @@ class RunBudget:
                 raise BudgetExceeded("Run LLM-call limit reached")
             self.calls += 1
 
-    def record_call(self, prompt_tokens: int, completion_tokens: int, latency: float) -> None:
+    def record_rate_limited(self) -> None:
+        """Refund the call slot of a request the provider rejected with HTTP 429."""
+        with self._lock:
+            self.calls = max(0, self.calls - 1)
+            self.rate_limited += 1
+
+    def record_call(
+        self, prompt_tokens: int, completion_tokens: int, latency: float, cost_usd: float = 0.0
+    ) -> None:
         """Record usage before raising, so even an over-budget response is counted."""
-        if min(prompt_tokens, completion_tokens, latency) < 0:
+        if min(prompt_tokens, completion_tokens, latency, cost_usd) < 0:
             raise ValueError("Usage cannot be negative")
         with self._lock:
             self.prompt_tokens += prompt_tokens
             self.completion_tokens += completion_tokens
             self.latency_seconds += latency
+            self.cost_usd += cost_usd
             self.call_records.append(
                 {
                     "prompt_tokens": prompt_tokens,
                     "completion_tokens": completion_tokens,
                     "latency_seconds": latency,
+                    "cost_usd": cost_usd,
                 }
             )
             self.check()

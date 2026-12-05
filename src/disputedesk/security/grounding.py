@@ -115,6 +115,28 @@ def bind_order_reference(
     )
 
 
+def bind_target_order(result: GroundingResult, target_order_id: str) -> GroundingResult:
+    """Keep only the charge-mapped order; another order page is never accepted for it."""
+    if not result.usable or not isinstance(result.data, list):
+        return result
+    matching = [
+        row for row in result.data if (row.get("order") or {}).get("order_id") == target_order_id
+    ]
+    if matching:
+        return result.model_copy(update={"data": matching})
+    emit(
+        "guardrail.ungrounded",
+        {
+            "key": "distinct_orders",
+            "field": "association",
+            "reason": "Extracted order is not the order mapped to this charge",
+        },
+    )
+    return GroundingResult(
+        data=None, checked=result.checked, rejected=[*result.rejected, "association"], usable=False
+    )
+
+
 def _empty_supported(field: str, text: str) -> bool:
     field, text = field.split(".")[-1], _text(text)
     hints = {

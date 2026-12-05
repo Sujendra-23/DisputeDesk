@@ -12,7 +12,7 @@ from pydantic import BaseModel, create_model
 from disputedesk.browser.session import BrowserSession
 from disputedesk.browser.snapshot import snapshot_page
 from disputedesk.events import emit
-from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json
+from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json, failure_reason
 from disputedesk.schemas import (
     CustomerMessage,
     DeliveryTracking,
@@ -67,6 +67,11 @@ _SOURCES = {
 }
 
 
+def source_site(key: EvidenceKey) -> str:
+    """The only site whose pages may provide this evidence key."""
+    return _SOURCES[key][0]
+
+
 class ExtractionResult(BaseModel):
     key: EvidenceKey
     source_url: str
@@ -106,12 +111,13 @@ async def extract_evidence(
     )
     try:
         output = await asyncio.to_thread(complete_json, "fast", system, user, schema, 6000)
-    except (LLMOutputError, LLMRequestError):
-        emit("browser.action.refused", {"action": "extract", "reason": "model output invalid"})
+    except (LLMOutputError, LLMRequestError) as error:
+        reason = failure_reason(error)
+        emit("browser.action.refused", {"action": "extract", "reason": reason})
         return ExtractionResult(
             key=key,
             source_url=snapshot.url,
-            grounding=GroundingResult(data=None, rejected=["model output invalid"]),
+            grounding=GroundingResult(data=None, rejected=[reason]),
         )
     if key == EvidenceKey.REFUNDS and output.evidence is None:
         if "no refunds recorded" in view["text"].casefold():
@@ -181,9 +187,10 @@ async def extract_payment_reference(session: BrowserSession, charge_id: str) -> 
             schema,
             1500,
         )
-    except (LLMOutputError, LLMRequestError):
-        emit("browser.action.refused", {"action": "extract", "reason": "model output invalid"})
-        return GroundingResult(data=None, rejected=["model output invalid"])
+    except (LLMOutputError, LLMRequestError) as error:
+        reason = failure_reason(error)
+        emit("browser.action.refused", {"action": "extract", "reason": reason})
+        return GroundingResult(data=None, rejected=[reason])
     result = ground_model(output, view["text"], root_field="payment_reference")
     if result.usable and result.data.get("charge_id") != charge_id:
         return GroundingResult(data=None, rejected=["charge_id"])

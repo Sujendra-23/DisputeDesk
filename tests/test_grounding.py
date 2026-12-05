@@ -85,3 +85,23 @@ def test_grounded_values_cannot_be_attached_to_the_wrong_dispute(
     assert result.passed is accepted
     if not accepted:
         assert result.data is None and "association" in result.rejected
+
+
+def test_distinct_orders_bound_to_charge_mapped_order() -> None:
+    """D-0004 regression: the duplicate charge maps to O-80004, the model read O-00004."""
+    from disputedesk.security.grounding import GroundingResult, bind_target_order
+
+    wrong = GroundingResult(
+        data=[{"charge_id": "ch_dup", "order": {"order_id": "O-00004"}}], usable=True
+    )
+    refused = bind_target_order(wrong, "O-80004")
+    assert not refused.usable and refused.data is None and "association" in refused.rejected
+    right = GroundingResult(
+        data=[
+            {"charge_id": "ch_dup", "order": {"order_id": "O-80004"}},
+            {"charge_id": "ch_1", "order": {"order_id": "O-00004"}},
+        ],
+        usable=True,
+    )
+    kept = bind_target_order(right, "O-80004")
+    assert kept.usable and [r["order"]["order_id"] for r in kept.data] == ["O-80004"]

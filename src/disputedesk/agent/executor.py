@@ -3,11 +3,12 @@
 import json
 
 from disputedesk.browser.actor import BrowserActor
-from disputedesk.browser.extract import ExtractionResult, extract_payment_reference
+from disputedesk.browser.extract import ExtractionResult, extract_payment_reference, source_site
 from disputedesk.browser.session import BrowserSession
 from disputedesk.events import emit, flush_current
 from disputedesk.rules import evaluate
 from disputedesk.schemas import EvidenceBundle, EvidenceKey, EvidenceSource, PaymentOrder, Plan
+from disputedesk.security.limits import BudgetExceeded
 
 K = EvidenceKey
 
@@ -112,6 +113,7 @@ def research_goal(goal: str, bundle: EvidenceBundle, key: K, feedback: str = "")
 async def execute_plan(state: dict, session: BrowserSession) -> dict:
     bundle = EvidenceBundle.model_validate(state["evidence"])
     results = []
+    stopped = False
     for step in Plan.model_validate(state["plan"]).steps:
         try:
             if (
@@ -135,25 +137,24 @@ async def execute_plan(state: dict, session: BrowserSession) -> dict:
                 continue
             if step.evidence_key == K.DISTINCT_ORDERS:
                 for charge_id in (bundle.dispute.charge_id, bundle.dispute.duplicate_charge_id):
-                    if not charge_id:
+                    already = {r.charge_id for r in bundle.distinct_orders or []}
+                    if not charge_id or charge_id in already:
                         continue
                     mapping = await extract_payment_reference(session, charge_id)
                     if not mapping.passed:
                         continue
                     order_id = mapping.data["order_id"]
                     payment_url = session.page.url
+                    # Only this charge and its grounded order: the disputed order's ID is
+                    # deliberately absent so the model cannot confuse the two orders.
                     result = await BrowserActor(
                         session, step_id=f"v{state['plan']['version']}:{step.id}:{charge_id}"
                     ).run(
-                        research_goal(
-                            f"Read complete order {order_id} for payment {charge_id}. "
-                            "Extract this order only.",
-                            bundle,
-                            K.DISTINCT_ORDERS,
-                        ),
+                        f"Open ShopDash order {order_id}, the order that payment {charge_id} "
+                        f"paid for, and extract key=distinct_orders for order {order_id} only.",
                         site="shopdash",
                         extract_key=K.DISTINCT_ORDERS,
-                        verified_dispute=bundle.dispute,
+                        target_order_id=order_id,
                     )
                     if result.success:
                         records = [
@@ -177,17 +178,27 @@ async def execute_plan(state: dict, session: BrowserSession) -> dict:
                 session, step_id=f"v{state['plan']['version']}:{step.id}"
             ).run(
                 research_goal(step.goal, bundle, step.evidence_key, state.get("feedback", "")),
-                site=step.site,
+                # Code, not the planner, knows which site holds each evidence type.
+                site=source_site(step.evidence_key),
                 extract_key=step.evidence_key,
                 verified_dispute=bundle.dispute,
             )
             if result.success and result.evidence:
                 bundle = merge_evidence(bundle, result.evidence)
             results.append({"id": step.id, "success": result.success, "reason": result.reason})
+        except BudgetExceeded:
+            # Keep evidence gathered so far; the graph records the run as budget_exhausted.
+            results.append({"id": step.id, "success": False, "reason": "BudgetExceeded"})
+            stopped = True
         except Exception as error:
             # Browser/model/provider failures leave the key missing; no raw exception bodies.
             results.append({"id": step.id, "success": False, "reason": type(error).__name__})
         finally:
             emit("step.result", results[-1] if results else {"id": step.id, "success": False})
             await flush_current()
-    return {"evidence": bundle.model_dump(mode="json"), "step_results": results}
+        if stopped:
+            break
+    update = {"evidence": bundle.model_dump(mode="json"), "step_results": results}
+    if stopped:
+        update["status"] = "budget_exhausted"
+    return update

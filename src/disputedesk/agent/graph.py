@@ -21,7 +21,7 @@ from disputedesk.db import open_pool
 from disputedesk.events import emit, event_run, flush_current
 from disputedesk.schemas import EvidenceBundle, EvidenceKey, Packet
 from disputedesk.security.approval_token import packet_hash
-from disputedesk.security.limits import RunBudget, use_budget
+from disputedesk.security.limits import BudgetExceeded, RunBudget, use_budget
 from disputedesk.security.output_check import check_output
 
 
@@ -32,6 +32,8 @@ def budget_state(budget: RunBudget) -> dict:
         "completion_tokens": budget.completion_tokens,
         "latency_seconds": budget.latency_seconds,
         "browser_actions": dict(budget.browser_actions),
+        "rate_limited": budget.rate_limited,
+        "cost_usd": budget.cost_usd,
         "active_seconds": budget.max_seconds - budget.remaining_seconds,
     }
 
@@ -45,6 +47,8 @@ def restore_budget(settings: Settings, state: dict) -> RunBudget:
         "completion_tokens",
         "latency_seconds",
         "browser_actions",
+        "rate_limited",
+        "cost_usd",
     ):
         if name in saved:
             setattr(budget, name, saved[name])
@@ -72,6 +76,18 @@ async def save_case(pool, state: dict, update: dict) -> None:
                 state["thread_id"],
             ),
         )
+
+
+# A run that hits a resource cap skips every remaining node (never approval or submit)
+# and goes straight to `record`, so the case is saved with an honest terminal status.
+STOPPED = {"budget_exhausted"}
+
+
+def unless_stopped(router):
+    def route(state: dict) -> str:
+        return "record" if state.get("status") in STOPPED else router(state)
+
+    return route
 
 
 def build_graph(
@@ -146,7 +162,11 @@ def build_graph(
     def node(name, function):
         async def wrapped(state):
             try:
-                update = await function(state)
+                try:
+                    update = await function(state)
+                except BudgetExceeded as error:
+                    emit("budget.exhausted", {"node": name, "reason": str(error)})
+                    update = {"status": "budget_exhausted"}
                 update["budget"] = budget_state(budget)
                 await save_case(pool, state, update)
                 emit("node.completed", {"node": name})
@@ -177,7 +197,9 @@ def build_graph(
     for name, function in functions.items():
         graph.add_node(name, node(name, function))
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", lambda s: "recall_memory" if s.get("evidence") else END)
+    graph.add_conditional_edges(
+        "intake", unless_stopped(lambda s: "recall_memory" if s.get("evidence") else END)
+    )
     for left, right in (
         ("recall_memory", "plan"),
         ("plan", "execute_steps"),
@@ -186,22 +208,25 @@ def build_graph(
         ("decide", "draft"),
         ("draft", "output_check"),
         ("output_check", "approval"),
-        ("submit", "record"),
-        ("record", END),
     ):
-        graph.add_edge(left, right)
+        graph.add_conditional_edges(left, unless_stopped(lambda s, right=right: right))
+    graph.add_edge("submit", "record")
+    graph.add_edge("record", END)
     graph.add_conditional_edges(
         "verify",
-        lambda s: (
-            "replan"
-            if settings.self_correction == "on"
-            and s["replans"] < settings.max_replans
-            and (s["rule_result"]["status"] == "missing" or s["rule_result"]["contradictions"])
-            else "decide"
+        unless_stopped(
+            lambda s: (
+                "replan"
+                if settings.self_correction == "on"
+                and s["replans"] < settings.max_replans
+                and (s["rule_result"]["status"] == "missing" or s["rule_result"]["contradictions"])
+                else "decide"
+            )
         ),
     )
     graph.add_conditional_edges(
-        "approval", lambda s: END if s["status"] == "rejected_by_merchant" else "submit"
+        "approval",
+        unless_stopped(lambda s: END if s["status"] == "rejected_by_merchant" else "submit"),
     )
     return graph.compile(checkpointer=checkpointer or AsyncPostgresSaver(pool))
 
