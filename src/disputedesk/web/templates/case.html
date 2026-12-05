@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ case_id }} · DisputeDesk{% endblock %}
+{% block content %}
+<h1>Case {{ case_id }}</h1>
+{% if threads|length > 1 %}
+<p class="muted">Attempts:
+  {% for t in threads %}<a href="/cases/{{ case_id }}?thread={{ t }}"{% if t == thread %} aria-current="page"{% endif %}>{{ t.rsplit('-', 1)[1] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% if not thread %}
+<p>This case has not been run yet.</p>
+<form method="post" action="/cases/{{ case_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Run agent</button></form>
+{% else %}
+<div id="live" data-thread="{{ thread }}">
+  <section class="card summary">
+    <div><span class="label">Status</span> <strong id="status">loading…</strong></div>
+    <div><span class="label">LLM calls</span> <span id="calls">0</span></div>
+    <div><span class="label">Tokens</span> <span id="tokens">0</span></div>
+    <div><span class="label">Model time</span> <span id="latency">0 s</span></div>
+    <div><span class="label">Rate-limited</span> <span id="limited">0</span></div>
+    <div><span class="label">OpenAI cost</span> <span id="cost">$0.0000</span></div>
+    <div id="approve-link" hidden><a class="button" href="/approvals/{{ thread }}">Review &amp; approve</a></div>
+  </section>
+  <section><h2>Memory used</h2><div id="memory" class="muted">—</div></section>
+  <section><h2>Plans</h2><div id="plans" class="plans"></div></section>
+  <section><h2>Verification</h2><div id="verify"></div></section>
+  <section><h2>Decision</h2><div id="decision" class="muted">—</div></section>
+  <section><h2>Guardrails</h2><ul id="guardrails" class="guardrails"><li class="muted">None triggered yet.</li></ul></section>
+  <section><h2>Browser steps</h2><div id="steps"></div></section>
+</div>
+<script src="/static/app.js"></script>
+{% endif %}
+{% endblock %}

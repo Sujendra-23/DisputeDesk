@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Approve {{ case_id }} · DisputeDesk{% endblock %}
+{% block content %}
+<p><a href="/cases/{{ case_id }}?thread={{ thread_id }}">← Case {{ case_id }} live view</a></p>
+<h1>Review response for {{ case_id }}</h1>
+{% if error %}<p class="error">Not approved: {{ error }}</p>{% endif %}
+
+{% if status != 'awaiting_approval' %}
+  <section class="card">
+    <p>This run is <strong>{{ (status or 'unknown')|replace('_', ' ') }}</strong>{% if running %} (in progress){% endif %}; nothing to approve.</p>
+  </section>
+{% else %}
+<section class="card decision d-{{ packet.decision }}">
+  <div class="big">Recommendation: <strong>{{ packet.decision|upper }}</strong></div>
+  <div>Confidence {{ '%.0f'|format((packet.confidence or 0) * 100) }}% · strategy <code>{{ packet.strategy }}</code></div>
+  <p>{{ packet.rationale }}</p>
+  {% if decision.flags %}<p class="muted">Flags: {{ decision.flags|join(', ') }}</p>{% endif %}
+  {% if customer_history %}<p class="muted">Customer history: {{ customer_history.disputes_total }} earlier disputes, {{ customer_history.disputes_lost_by_customer }} lost by the customer.</p>{% endif %}
+</section>
+
+<form method="post" action="/approvals/{{ thread_id }}" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="letter"><strong>Response letter</strong> (you may edit it)</label>
+  <textarea id="letter" name="letter" rows="8" maxlength="2500">{{ packet.letter }}</textarea>
+  <div class="buttons">
+    <button name="action" value="approve">Approve &amp; submit</button>
+    <button name="action" value="edit" class="secondary">Save edits &amp; approve</button>
+    <button name="action" value="reject" class="danger">Reject</button>
+  </div>
+  <p class="muted small">Nothing is sent to the processor until you approve. Approval is bound to this exact letter and evidence and can be used once.</p>
+</form>
+
+<section>
+  <h2>Evidence ({{ packet.evidence|length }})</h2>
+  {% for item in packet.evidence %}
+  <div class="card evidence">
+    <h3>{{ item.category|replace('_', ' ') }}</h3>
+    <p class="small">{{ item.text }}</p>
+    {% for source in item.sources %}
+      <div class="source">
+        <span class="small">{{ source.url }}</span>
+        {% if source.screenshot_url %}<a href="{{ source.screenshot_url }}" target="_blank"><img class="thumb" src="{{ source.screenshot_url }}" alt="source page screenshot" loading="lazy"></a>{% endif %}
+      </div>
+    {% endfor %}
+    <details><summary>Facts</summary><pre>{{ item.facts|tojson(indent=2) }}</pre></details>
+  </div>
+  {% else %}
+  <p class="muted">No evidence is attached (accepting the dispute).</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Guardrail notes</h2>
+  <ul class="guardrails">
+  {% for note in notes %}<li class="guard">{{ note.type }}: {{ note.payload.reason or note.payload.reasons or note.payload.field }}</li>
+  {% else %}<li class="muted">No guardrail events in this run.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

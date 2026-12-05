@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Memory · DisputeDesk{% endblock %}
+{% block content %}
+<h1>Long-term memory</h1>
+{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+<section class="card">
+  <h2>Merchant preferences</h2>
+  <form method="post" action="/memory/preferences">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Accept automatically below this amount ($)
+      <input name="min_fight_amount" inputmode="decimal" value="{{ memory.preferences.min_fight_amount }}" required>
+    </label>
+    <button>Save</button>
+  </form>
+  <p class="muted small">Only this page (the merchant) can change preferences. Cases still require your approval.</p>
+</section>
+<section class="card">
+  <h2>Lessons learned from verdicts</h2>
+  <ul>{% for line in memory.lessons %}<li>{{ line }}</li>{% else %}<li class="muted">No verdicts recorded yet. Use “Sync verdicts into memory” on the Cases page.</li>{% endfor %}</ul>
+  <p class="muted small">A pattern challenged at least 3 times with a win rate of 25% or less is accepted automatically (still sent to you for approval).</p>
+</section>
+<section class="card">
+  <h2>Customer history</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Customer (pseudonymous key)</th><th>Disputes</th><th>Lost by customer</th><th>Last</th></tr></thead>
+    <tbody>{% for c in memory.customers %}<tr><td><code>{{ c.customer_key[:12] }}…</code></td><td>{{ c.disputes_total }}</td><td>{{ c.disputes_lost_by_customer }}</td><td>{{ c.last_dispute_at.strftime('%Y-%m-%d') if c.last_dispute_at else '' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Memory audit log (latest 30 writes)</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Time</th><th>Table</th><th>Key</th><th>Source</th><th>Result</th></tr></thead>
+    <tbody>{% for a in memory.audit %}<tr class="{{ 'rejected' if not a.accepted }}"><td>{{ a.ts.strftime('%m-%d %H:%M:%S') }}</td><td>{{ a.table_name }}</td><td><code>{{ a.key[:16] }}</code></td><td>{{ a.source }}</td><td>{{ a.reason }}</td></tr>
+    {% else %}<tr><td colspan="5" class="muted">No writes yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

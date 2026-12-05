@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Chargeback cases</h1>
+<div class="actions">
+  <form method="post" action="/disputes/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Check processor for new disputes</button></form>
+  <form method="post" action="/outcomes/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sync verdicts into memory</button></form>
+</div>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Dispute</th><th>Reason</th><th>Amount</th><th>Status</th><th>Decision</th><th></th></tr></thead>
+  <tbody>
+  {% for case in cases %}
+  <tr>
+    <td><a href="/cases/{{ case.case_id }}">{{ case.case_id }}</a></td>
+    <td>{{ case.reason_code }}</td>
+    <td>${{ '%.2f'|format(case.amount) }}</td>
+    <td><span class="status s-{{ case.shown_status }}">{{ case.shown_status|replace('_', ' ') }}</span>{% if case.running %} <span class="pulse">running</span>{% endif %}</td>
+    <td>{{ case.decision or '' }}</td>
+    <td>
+      {% if case.shown_status == 'awaiting_approval' and case.thread_id %}
+        <a class="button" href="/approvals/{{ case.thread_id }}">Review</a>
+      {% elif not case.running %}
+        <form method="post" action="/cases/{{ case.case_id }}/run" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small">Run agent</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No cases yet. Click “Check processor for new disputes”.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
