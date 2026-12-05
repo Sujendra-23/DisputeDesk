@@ -1,0 +1,15 @@
+.rocketride/
+.claude/
+.github/copilot-instructions.md
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+evals/results/tmp/
+mocksites/data/
+screenshots/
+*.egg-info/
+build/
+dist/
