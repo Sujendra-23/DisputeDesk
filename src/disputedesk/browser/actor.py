@@ -14,7 +14,7 @@ from disputedesk.browser.extract import ExtractionResult, extract_evidence
 from disputedesk.browser.session import BrowserSession
 from disputedesk.browser.snapshot import Snapshot, snapshot_page
 from disputedesk.events import emit
-from disputedesk.llm import complete_json
+from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json
 from disputedesk.schemas import EvidenceKey
 from disputedesk.security.browser_policy import PolicyViolation
 from disputedesk.security.grounding import bind_order_reference
@@ -136,6 +136,27 @@ class BrowserActor:
             and bool(dispute_ids)
         )
         reference: dict | None = None
+        stalled: dict[tuple, int] = {}
+        sites = self.session.policy.sites
+        site_map = {
+            "ShopDash": [
+                sites["shopdash"] + path
+                for path in (
+                    "/orders?q={order_id_or_customer_id_or_email_or_charge_id}",
+                    "/orders/{order_id}",
+                    "/customers/{customer_id}?page={N}",
+                    "/customers/{customer_id}/messages",
+                    "/subscriptions/{customer_id}",
+                    "/products/{sku}",
+                    "/payments?charge_id={charge_id}",
+                )
+            ],
+            "ParcelTrack": [sites["parceltrack"] + "/track/{tracking_number}"],
+            "PayPort": [
+                sites["payport"] + "/disputes",
+                sites["payport"] + "/disputes/{dispute_id}",
+            ],
+        }
         system = (
             "Choose exactly one browser action for the user's research goal. Use only numbered "
             "elements from the current snapshot. Navigation URLs must be on these sites: "
@@ -155,6 +176,14 @@ class BrowserActor:
             "For fill use text; value is for select only. Click search after filling. "
             "Use fail only if the goal cannot be completed."
         )
+        system += (
+            "\nSITE MAP: "
+            + json.dumps(site_map)
+            + " When the goal already names the ID, goto the page pattern directly. "
+            "Otherwise follow links from a related page: an order links to its customer, "
+            "messages, subscription, products and tracking. Respect requested history page N. "
+            "Never require a dispute reference for a goal that does not name a dispute ID."
+        )
         count = 0
         while count < self.session.settings.max_browser_actions_per_step:
             self.session.budget.browser_action(self.step_id)
@@ -171,14 +200,39 @@ class BrowserActor:
                 + feedback
                 + "\n"
             )
-            action = await asyncio.to_thread(
-                complete_json, "fast", system, user, BrowserAction, 800
+            try:
+                action = await asyncio.to_thread(
+                    complete_json, "fast", system, user, BrowserAction, 1200
+                )
+            except (LLMOutputError, LLMRequestError):
+                feedback = "model output invalid"
+                emit("browser.action.refused", {"step_id": self.step_id, "reason": feedback})
+                continue
+            signature = (
+                snapshot.url,
+                action.action,
+                action.url or action.id,
+                action.text or action.value,
+                action.key,
             )
+            progress = False
             emit(
                 "browser.action.chosen",
                 {"step_id": self.step_id, "action": action.model_dump(mode="json")},
             )
             try:
+                if stalled.get(signature, 0):
+                    feedback = (
+                        "You already tried this with no progress; choose a different approach "
+                        "(e.g. goto the page pattern from the site map, or follow a link)"
+                    )
+                    stalled[signature] += 1
+                    if stalled[signature] >= 3:
+                        emit("browser.action.refused", {"reason": "no progress"})
+                        return ActorResult(
+                            success=False, actions=count, evidence=evidence, reason="no progress"
+                        )
+                    raise PolicyViolation(feedback)
                 self.session.policy.require_action(action.action, text=action.text + action.value)
                 on_dispute = self.session.policy.site_for(page.url) == "payport" and urlsplit(
                     page.url
@@ -249,6 +303,10 @@ class BrowserActor:
                     )
                 else:
                     await self.execute(action, snapshot, page)
+                    after = await snapshot_page(page, self.session.policy)
+                    progress = (snapshot.url, snapshot.text) != (after.url, after.text)
+                    if action.action == "fill":
+                        progress = True
                     feedback = (
                         f"Filled element {action.id} successfully. Next click the visible search "
                         "button; filling alone does not execute a search."
@@ -292,6 +350,9 @@ class BrowserActor:
                     },
                 )
                 history.append({"page": snapshot.url, "action": action.action, "refused": feedback})
+            finally:
+                if not progress:
+                    stalled.setdefault(signature, 1)
         return ActorResult(
             success=False, actions=count, evidence=evidence, reason="Browser-action limit reached"
         )

@@ -12,7 +12,7 @@ from pydantic import BaseModel, create_model
 from disputedesk.browser.session import BrowserSession
 from disputedesk.browser.snapshot import snapshot_page
 from disputedesk.events import emit
-from disputedesk.llm import complete_json
+from disputedesk.llm import LLMOutputError, LLMRequestError, complete_json
 from disputedesk.schemas import (
     CustomerMessage,
     DeliveryTracking,
@@ -104,7 +104,15 @@ async def extract_evidence(
         "For history, pages_viewed contains only this page, never pages you have not read. "
         "For refunds/shipments/cancel requests return [] only if the page explicitly shows none."
     )
-    output = await asyncio.to_thread(complete_json, "fast", system, user, schema, 3000)
+    try:
+        output = await asyncio.to_thread(complete_json, "fast", system, user, schema, 6000)
+    except (LLMOutputError, LLMRequestError):
+        emit("browser.action.refused", {"action": "extract", "reason": "model output invalid"})
+        return ExtractionResult(
+            key=key,
+            source_url=snapshot.url,
+            grounding=GroundingResult(data=None, rejected=["model output invalid"]),
+        )
     if key == EvidenceKey.ORDER_DETAILS and output.evidence is not None:
         text = view["text"].casefold()
         # Convert unknown to known-empty only when the visible source explicitly says so.

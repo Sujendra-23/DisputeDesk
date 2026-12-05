@@ -448,3 +448,16 @@ def test_mock_sites_do_not_hold_agent_secrets(site_client, tmp_path, monkeypatch
     with TestClient(create_app("shopdash", database_dir=tmp_path, settings=changed)) as reopened:
         reopened.cookies.update(client.cookies)
         assert reopened.get("/orders", follow_redirects=False).status_code == 303
+
+
+def test_order_search_matches_customer_id(site_client):
+    client = site_client("shopdash")
+    case = _case("10.4")
+    customer_id = case["store"]["customer"]["customer_id"]
+    response = client.get("/orders", params={"q": customer_id})
+    assert response.status_code == 200
+    assert case["store"]["order"]["order_id"] in response.text
+    unrelated = next(
+        c for c in generate()["dev"] if c["store"]["customer"]["customer_id"] != customer_id
+    )
+    assert f"/orders/{unrelated['store']['order']['order_id']}" not in response.text

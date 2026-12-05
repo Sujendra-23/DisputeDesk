@@ -491,3 +491,71 @@ async def test_real_nim_actor_and_extraction_all_sites_and_layouts(sites, site, 
             assert identifier in json.dumps(result.evidence.grounding.data)
     finally:
         current_events.reset(token)
+
+
+@pytest.mark.parametrize("error_name", ["LLMOutputError", "LLMRequestError"])
+async def test_actor_recovers_from_model_errors_with_explicit_fake(sites, monkeypatch, error_name):
+    from disputedesk import llm
+
+    case, key, raw = _target("shopdash")
+    recorded = []
+    _fake_model(monkeypatch, "shopdash", case, key, raw, recorded)
+    from disputedesk.browser import actor, extract
+
+    actual_actor, actual_extract = actor.complete_json, extract.complete_json
+    actor_calls = extract_calls = 0
+
+    def fake_actor(*args):
+        nonlocal actor_calls
+        actor_calls += 1
+        if actor_calls == 1:
+            raise getattr(llm, error_name)("synthetic test failure")
+        return actual_actor(*args)
+
+    def fake_extract(*args):
+        nonlocal extract_calls
+        extract_calls += 1
+        if extract_calls == 1:
+            raise getattr(llm, error_name)("synthetic test failure")
+        return actual_extract(*args)
+
+    monkeypatch.setattr(actor, "complete_json", fake_actor)
+    monkeypatch.setattr(extract, "complete_json", fake_extract)
+    events = EventBuffer()
+    token = current_events.set(events)
+    try:
+        async with BrowserSession(sites.settings, screenshot_root=sites.root / "shots") as session:
+            result = await BrowserActor(session).run(
+                "Read the order", site="shopdash", extract_key=key
+            )
+        # Extraction failure is returned as missing evidence; repeating a no-progress
+        # action may then terminate safely. Both failures must be recorded, never raised.
+        assert result.actions >= 2
+        assert (
+            sum(
+                e.type == "browser.action.refused"
+                and e.payload.get("reason") == "model output invalid"
+                for e in events.events
+            )
+            == 2
+        )
+    finally:
+        current_events.reset(token)
+
+
+async def test_three_identical_failed_actions_stop_with_no_progress(sites, monkeypatch):
+    async with BrowserSession(sites.settings, screenshot_root=sites.root / "shots") as session:
+        case, key, raw = _target("shopdash")
+        await session.goto(sites.settings.shopdash_url + "/orders/" + raw["order_id"])
+        snapshot = await snapshot_page(session.page, session.policy)
+        refund = next(e for e in snapshot.elements if e.label == "Issue refund")
+
+        def fake_complete(kind, system, user, schema, max_tokens):
+            assert sites.settings.shopdash_url + "/customers/{customer_id}" in system
+            return BrowserAction(action="click", id=refund.id)
+
+        monkeypatch.setattr("disputedesk.browser.actor.complete_json", fake_complete)
+        result = await BrowserActor(session).run(
+            "Read order", site="shopdash", extract_key=key, page=session.page
+        )
+        assert not result.success and result.reason == "no progress" and result.actions == 3

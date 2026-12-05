@@ -41,7 +41,10 @@ def orders(request: Request, q: str = "", page: int = Query(1, ge=1)) -> HTMLRes
         for order in all_orders(request)
         if not needle
         or order["order_id"] in aliases
-        or any(needle in str(order[key]).lower() for key in ("order_id", "email", "charge_id"))
+        or any(
+            needle in str(order[key]).lower()
+            for key in ("order_id", "customer_id", "email", "charge_id")
+        )
     ]
     return render(
         request,
