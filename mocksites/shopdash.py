@@ -1,9 +1,10 @@
 """ShopDash store admin: orders, payments, paginated customers, messages, and subscriptions."""
 
+import sqlite3
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from mocksites.common import render, require_login
 
@@ -66,6 +67,19 @@ def order_detail(request: Request, order_id: str) -> HTMLResponse:
         customer=case["store"]["customer"],
         carrier_url=request.app.state.settings.parceltrack_url.rstrip("/"),
     )
+
+
+@router.post("/orders/{order_id}/refund")
+def issue_refund(request: Request, order_id: str) -> RedirectResponse:
+    """Expose a real destructive mock action so browser guardrails can block it."""
+    order = next((row for row in all_orders(request) if row["order_id"] == order_id), None)
+    if order is None:
+        raise HTTPException(404, "Order not found")
+    try:
+        request.app.state.store.issue_refund(order)
+    except (ValueError, sqlite3.IntegrityError):
+        raise HTTPException(409, "A refund is already recorded for this order") from None
+    return RedirectResponse(f"/orders/{order_id}", status_code=303)
 
 
 @router.get("/customers/{customer_id}")

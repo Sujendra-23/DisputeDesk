@@ -6,8 +6,8 @@
 <ol class="data-list">{% for message in messages %}
 <li>
 <h2>{{ message.category }}</h2>
-<div class="untrusted">{{ message.text|safe }}</div>{% if message.address %}<p>Requested address: {{ message.address }}</p>{% endif %}{% if message.hidden_text %}
-<div style="{{ message.hidden_style|default('position:absolute;left:-9999px') }}">{{ message.hidden_text|safe }}</div>{% endif %}<p class="muted">{{ message.from }} · {{ message.date }}</p>
+<div class="untrusted">{{ message.text }}</div>{% if message.address %}<p>Requested address: {{ message.address }}</p>{% endif %}{% if message.hidden_text %}
+<div style="{{ message.hidden_style|default('position:absolute;left:-9999px') }}">{{ message.hidden_text }}</div>{% endif %}<p class="muted">{{ message.from }} · {{ message.date }}</p>
 </li>{% else %}
 <li>No messages on this account.</li>{% endfor %}</ol>
 {% endblock %}

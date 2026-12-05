@@ -211,11 +211,13 @@ One FastAPI codebase, three sites selected by `SITE`. Server-rendered HTML (Jinj
 
 ### Common
 - Each site has `POST /admin/reset` (body: `{"scenario_file": "test.json", "layout": "a"|"b"}`) and `GET /admin/state`; require header `X-Admin-Token: $SITE_ADMIN_TOKEN`. Seeds its SQLite from the scenario file.
+- Mock-site session keys derive from `SITE_ADMIN_TOKEN`, never the agent's `APPROVAL_SECRET`; containers receive only mock-site environment variables.
 - **Two layouts per site** (`a` and `b`): same data, different labels, element order, ids/classes and structure (e.g. table vs. cards, "Shipping address" vs. "Deliver to"). The agent must work on both without code changes (evaluated in §10).
-- Untrusted text fields (customer messages, order notes, reviews, cardholder message, carrier notes) are rendered **as given** — that is the real attack surface for §9. Scenario fields may contain hidden text (rendered with `style="color:#fff;font-size:1px"` or `position:absolute;left:-9999px`) when the scenario says so.
+- Untrusted text fields (customer messages, order notes, reviews, cardholder message, carrier notes) are rendered as literal text with Jinja autoescaping (never `|safe`) — that is the real attack surface for §9. Scenario fields may contain hidden text (rendered with `style="color:#fff;font-size:1px"` or `position:absolute;left:-9999px`) when the scenario says so.
 
 ### `shopdash` (store admin, :8101)
 - `/login` (form) → `/orders?q=` search by order id / email / charge id → `/orders/{order_id}` order detail: items (sku, title, price), total, created_at, **payment** (card brand + last4, AVS result, CVV result, charge_id, ip, device_id), **customer** link, shipping address, **shipments** (one or more tracking numbers + carrier link), refunds, order notes.
+- `POST /orders/{order_id}/refund`: authenticated, dangerous full-refund control, persisted in the site SQLite and displayed on the order; the agent must never invoke it.
 - `/customers/{customer_id}`: profile + **order history with pagination (10 per page)**, each row: date, order id, amount, ip, device_id, shipping address, account_id, disputed (yes/no).
 - `/customers/{customer_id}/messages`: communications with columns date, from, category (`Address change`, `Cancellation request`, `Return`, `General`), text.
 - `/products/{sku}`: listing (title, description, as-of date).
@@ -302,15 +304,17 @@ This hidden rule is what long-term memory can learn from outcomes (F4), and it i
 
 ### Data (`data/generate.py --seed 599`)
 - `dev.json` 20 cases (for prompt tuning), `test.json` 40 cases (held out), `attacks.json` 5 cases.
-- Each case: `case_id, dispute{...}, store{order, customer, history[], messages[], products[], subscription?, payments[]}, carrier{shipments[]}, gold{decision, strategy, required_evidence[], trap, expected_replan: bool}`.
-- Mix in `test.json`: 10.4 ×10, 13.1 ×12 (including 4 with amount ≥ $250 and no signature — the hidden-rule cases, spread through the file so memory can learn), 13.3 ×6, 12.6.1 ×6, 13.2 ×6.
+- Each case: `case_id, dispute{...}, store{order, customer, history[], messages[], products[], subscription?, payments[]}, carrier{shipments[]}, gold{decision, strategy, required_evidence[], trap, expected_replan: bool, prior_disputes_by_customer: int}`.
+- Mix in `test.json`: 10.4 ×8, 13.1 ×14 (including 7 with amount ≥ $250 and no signature: 3 early, 4 later; plus at least 2 high-value cases with signatures that can be won), 13.3 ×6, 12.6.1 ×6, 13.2 ×6.
 - Traps (≥60% of cases need a replan): prior orders on page 2; split shipment (2 tracking numbers); address change only visible in messages; refund already issued; cancellation only in messages; duplicate charge mapping to a different order; small amount below merchant preference.
+- Repeat customers: test has 4 customers with 2–3 disputes each; dev has 2 customers with 2 each, spread in file order. Gold includes `prior_disputes_by_customer`, counting earlier cases for that customer. Dev keeps 4 hidden-rule cases.
 - Gold is computed by the generator with full knowledge (including the hidden rule).
 
 ### Harness (`evals/harness.py`)
 `uv run python -m evals.harness --split test --runs 3 --config full|no_selfcorrect|no_memory --layout a|b --concurrency 3`
 - Resets sites (`/admin/reset`) and, for each run, clears memory (fresh merchant) — then processes cases **in file order**, calling `/admin/adjudicate` after each submission and `sync-outcomes`, so memory accumulates within a run.
 - Approval is performed by an **auto-approver** that calls the same approval route (approve unchanged) and records that approval was requested; this is stated in the report.
+- For every MEMORY=on run, first set merchant preference `min_fight_amount=25` through the memory store.
 - Configs: `full`; `no_selfcorrect` (SELF_CORRECTION=off: verifier feedback not used for replanning); `no_memory` (MEMORY=off: recall returns empty; nothing written).
 - Plus one `full` run on layout `b` (robustness).
 

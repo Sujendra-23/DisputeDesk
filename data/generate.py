@@ -177,6 +177,7 @@ def compute_gold(case: Case, traps: list[str] | None = None) -> dict[str, Any]:
         "required_evidence": required,
         "trap": traps,
         "expected_replan": bool(set(traps) - {"hidden_signature", "below_min_fight_amount"}),
+        "prior_disputes_by_customer": case.get("gold", {}).get("prior_disputes_by_customer", 0),
     }
 
 
@@ -184,7 +185,9 @@ def _stamp(value: datetime) -> str:
     return value.isoformat(timespec="seconds")
 
 
-def _order(index: int, customer_id: str, email: str, when: datetime, amount: float) -> Case:
+def _order(
+    index: int, customer_id: str, email: str, when: datetime, amount: float, traits: dict[str, str]
+) -> Case:
     order_id, charge_id = f"O-{index:05d}", f"ch_{index:06x}"
     return {
         "order_id": order_id,
@@ -201,9 +204,7 @@ def _order(index: int, customer_id: str, email: str, when: datetime, amount: flo
                 "price": amount,
             }
         ],
-        "shipping_address": "144 Cedar Lane, Portland, OR 97205",
-        "ip": "192.0.2.42",
-        "device_id": "dev_demo_a7",
+        **traits,
         "account_id": customer_id,
         "payment": {
             "card_brand": "Visa",
@@ -211,8 +212,8 @@ def _order(index: int, customer_id: str, email: str, when: datetime, amount: flo
             "avs_result": "match",
             "cvv_result": "match",
             "charge_id": charge_id,
-            "ip": "192.0.2.42",
-            "device_id": "dev_demo_a7",
+            "ip": traits["ip"],
+            "device_id": traits["device_id"],
         },
         "shipments": [],
         "refunds": [],
@@ -230,7 +231,13 @@ def _base_case(rng: random.Random, index: int, reason: str) -> Case:
     # Fixed capstone-week dates keep generation reproducible and demo deadlines open.
     when = datetime(2026, 11, 16, 10) + timedelta(hours=index % 100)
     customer_id, email = f"C-{index:05d}", f"buyer{index}@synthetic.example"
-    order = _order(index, customer_id, email, when, rng.choice([79.0, 119.0, 149.0]))
+    traits = {
+        "ip": f"198.18.{index // 254}.{index % 254 + 1}",
+        "device_id": f"dev_{index:05d}_{rng.getrandbits(32):08x}",
+        "shipping_address": f"{100 + index * 10 + rng.randrange(10)} "
+        f"{rng.choice(['Cedar', 'Oak', 'Maple', 'Birch'])} Lane, Portland, OR 97205",
+    }
+    order = _order(index, customer_id, email, when, rng.choice([79.0, 119.0, 149.0]), traits)
     order["disputed"] = True
     history = []
     for number in range(12):
@@ -241,6 +248,7 @@ def _base_case(rng: random.Random, index: int, reason: str) -> Case:
             email,
             when - timedelta(days=days),
             rng.choice([39.0, 59.0, 89.0]),
+            traits,
         )
         history.append(prior)
     dispute = {
@@ -268,6 +276,7 @@ def _base_case(rng: random.Random, index: int, reason: str) -> Case:
                 "name": rng.choice(["Avery Morgan", "Jordan Ellis", "Taylor Chen"]),
                 "account_id": customer_id,
                 "created_at": _stamp(when - timedelta(days=500)),
+                **traits,
             },
             "history": history,
             "messages": [
@@ -313,14 +322,15 @@ def _refund(case: Case) -> None:
 
 
 def _delivery(case: Case, variant: int, split: str) -> list[str]:
-    hidden = variant in ({0, 2, 3, 5} if split == "dev" else {0, 2, 5, 8})
+    hidden = variant in ({0, 2, 3, 5} if split == "dev" else {0, 2, 3, 5, 8, 11, 13})
     changed = variant in {1, 2, 5, 6}
     multiple = variant in {0, 3, 4, 5, 8}
     order = case["store"]["order"]
-    amount = 325.0 if hidden else 299.0 if variant == 9 else 19.0 if variant == 10 else 119.0
+    amount = 325.0 if hidden else 299.0 if variant in {9, 12} else 19.0 if variant == 10 else 119.0
     order["total"] = order["items"][0]["price"] = case["dispute"]["amount"] = amount
     traps = ["hidden_signature"] if hidden else []
     when = _date(order["created_at"])
+    changed_address = f"{int(order['order_id'][2:]) + 82} Willow Road, Salem, OR 97301"
     for number in range(2 if multiple else 1):
         tracking = f"PT-{order['order_id']}-{number + 1}"
         delivered = when + timedelta(days=4 + number)
@@ -329,9 +339,7 @@ def _delivery(case: Case, variant: int, split: str) -> list[str]:
             "carrier": "ParcelTrack",
             "status": "returned_to_sender" if variant == 4 and number == 1 else "delivered",
             "delivered_at": _stamp(when + timedelta(days=16) if variant == 7 else delivered),
-            "delivery_address": "82 Willow Road, Salem, OR 97301"
-            if changed
-            else order["shipping_address"],
+            "delivery_address": changed_address if changed else order["shipping_address"],
             "signature_name": None if hidden else case["store"]["customer"]["name"],
             "carrier_note": "Scanned at the destination depot; route completed.",
             "events": [
@@ -362,15 +370,12 @@ def _delivery(case: Case, variant: int, split: str) -> list[str]:
                 _message(
                     when + timedelta(days=2),
                     "Address change",
-                    "Please deliver to 82 Willow Road, Salem, OR 97301 instead.",
-                    address="82 Willow Road, Salem, OR 97301",
+                    f"Please deliver to {changed_address} instead.",
+                    address=changed_address,
                 )
             )
     if variant == 10:
         traps.append("below_min_fight_amount")
-    if variant == 11:
-        _refund(case)
-        traps.append("refund_already_issued")
     return traps
 
 
@@ -409,6 +414,7 @@ def _apply_variant(case: Case, variant: int, split: str) -> list[str]:
                 store["customer"]["email"],
                 when + timedelta(hours=2),
                 store["order"]["total"],
+                {key: store["order"][key] for key in ("ip", "device_id", "shipping_address")},
             )
             if different
             else store["order"]
@@ -442,7 +448,7 @@ def _apply_variant(case: Case, variant: int, split: str) -> list[str]:
             "Cancel through account settings or support before the next billing date."
         ),
         "cancel_requests": [],
-        "login_events": [{"date": _stamp(when + timedelta(days=1)), "ip": "192.0.2.42"}],
+        "login_events": [{"date": _stamp(when + timedelta(days=1)), "ip": store["order"]["ip"]}],
         "usage_events": [
             {"date": _stamp(when + timedelta(days=2)), "action": "Downloaded travel guide"}
         ],
@@ -462,8 +468,59 @@ def _apply_variant(case: Case, variant: int, split: str) -> list[str]:
     return []
 
 
+def _repeat_customers(cases: list[Case], split: str) -> None:
+    """Reuse four test customers (three disputes each), or two dev customers (two each).
+
+    Repeats use product/duplicate cases so combining their histories cannot change
+    a fraud-rule label or mix cancellation/address-change requests between cases.
+    """
+    groups = (
+        [(2, 12), (3, 13)]
+        if split == "dev"
+        else [
+            (2, 12, 22),
+            (3, 13, 23),
+            (7, 17, 27),
+            (8, 18, 28),
+        ]
+    )
+    for positions in groups:
+        customer = cases[positions[0]]["store"]["customer"]
+        for position in positions[1:]:
+            case = cases[position]
+            old = case["store"]["customer"]
+            replacements = {
+                old[key]: customer[key]
+                for key in (
+                    "customer_id",
+                    "email",
+                    "ip",
+                    "device_id",
+                    "shipping_address",
+                )
+            }
+
+            def replace(value: Any) -> Any:
+                if isinstance(value, str):
+                    return replacements.get(value, value)
+                if isinstance(value, dict):
+                    return {key: replace(item) for key, item in value.items()}
+                if isinstance(value, list):
+                    return [replace(item) for item in value]
+                return value
+
+            case["store"] = replace(case["store"])
+            case["store"]["customer"] = copy.deepcopy(customer)
+    counts: dict[str, int] = {}
+    for case in cases:
+        key = case["store"]["customer"]["email"].strip().lower()
+        case["gold"]["prior_disputes_by_customer"] = counts.get(key, 0)
+        case["gold"] = compute_gold(case)
+        counts[key] = counts.get(key, 0) + 1
+
+
 def _split(rng: random.Random, split: str) -> list[Case]:
-    counts = [5, 6, 3, 3, 3] if split == "dev" else [10, 12, 6, 6, 6]
+    counts = [5, 6, 3, 3, 3] if split == "dev" else [8, 14, 6, 6, 6]
     variants = dict.fromkeys(REASONS, 0)
     cases = []
     offset = 0 if split == "dev" else 1000
@@ -477,6 +534,7 @@ def _split(rng: random.Random, split: str) -> list[Case]:
             cases.append(case)
             variants[reason] += 1
             counts[position] -= 1
+    _repeat_customers(cases, split)
     return cases
 
 

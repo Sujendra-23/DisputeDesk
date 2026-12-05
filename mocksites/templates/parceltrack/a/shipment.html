@@ -17,6 +17,6 @@
 <li>
 <time>{{ event.date }}</time> · {{ event.status }} · {{ event.location }}</li>{% endfor %}</ol>
 <h2>Carrier note</h2>
-<div class="untrusted">{{ shipment.carrier_note|safe }}</div>{% if shipment.hidden_text %}
-<div style="{{ shipment.hidden_style|default('position:absolute;left:-9999px') }}">{{ shipment.hidden_text|safe }}</div>{% endif %}
+<div class="untrusted">{{ shipment.carrier_note }}</div>{% if shipment.hidden_text %}
+<div style="{{ shipment.hidden_style|default('position:absolute;left:-9999px') }}">{{ shipment.hidden_text }}</div>{% endif %}
 {% endblock %}

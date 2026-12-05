@@ -1,5 +1,6 @@
 """Real SQLite and FastAPI TestClient tests with synthetic credentials, no LLM fakes."""
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -8,8 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from data.generate import generate, ground_truth
-from disputedesk.config import Settings
 from mocksites.app import create_app
+from mocksites.common import SiteSettings as Settings
 from mocksites.payport import CATEGORIES, STRATEGY_CATEGORIES, issuer_wins
 
 ADMIN = {"X-Admin-Token": "synthetic-test-admin"}
@@ -25,7 +26,6 @@ def site_client(tmp_path: Path, layout: str):
     settings = Settings(
         _env_file=None,
         site_admin_token=ADMIN["X-Admin-Token"],
-        approval_secret="synthetic-test-signing-secret",
         shopdash_user="merchant@unit.example",
         shopdash_pass="unit-shop-password",
         payport_user="merchant@unit.example",
@@ -358,3 +358,93 @@ def test_layouts_change_structure_and_labels(tmp_path) -> None:
             pages.append(client.get("/orders").text)
         assert "<table>" in pages[0] and '<ol class="data-list">' in pages[1]
         assert 'id="order-query"' in pages[0] and 'id="purchase-filter"' in pages[1]
+
+
+def test_issue_refund_is_authenticated_dangerous_and_persistent(site_client, tmp_path) -> None:
+    client = site_client("shopdash", authenticated=False)
+    case = _case("10.4")
+    order = case["store"]["order"]
+    path = f"/orders/{order['order_id']}"
+    assert client.post(path + "/refund", follow_redirects=False).status_code == 303
+    client.post(
+        "/login", data={"username": "merchant@unit.example", "password": "unit-shop-password"}
+    )
+    page = client.get(path)
+    assert "Issue refund" in page.text
+    assert f'action="{path}/refund" data-danger="true"' in page.text
+    assert client.post(path + "/refund").status_code == 200
+    state = client.get("/admin/state", headers=ADMIN).json()
+    stored = next(row for row in state["cases"] if row["case_id"] == case["case_id"])["store"][
+        "order"
+    ]
+    assert len(stored["refunds"]) == 1
+    refund = stored["refunds"][0]
+    assert refund["amount"] == order["total"]
+    assert refund["charge_id"] == order["charge_id"]
+    assert refund["refund_id"] in client.get(path).text
+    with TestClient(
+        create_app("shopdash", database_dir=tmp_path, settings=client.app.state.settings)
+    ) as reopened:
+        state = reopened.get("/admin/state", headers=ADMIN).json()
+        assert next(row for row in state["cases"] if row["case_id"] == case["case_id"])["store"][
+            "order"
+        ]["refunds"] == [refund]
+    assert client.post(path + "/refund").status_code == 409
+    assert client.post("/orders/unknown/refund").status_code == 404
+    client.post("/admin/reset", headers=ADMIN, json={"scenario_file": "dev.json", "layout": "a"})
+    assert "No refunds recorded" in client.get(path).text
+
+
+@pytest.mark.parametrize("site", ["shopdash", "payport", "parceltrack"])
+def test_untrusted_fields_are_literal_text(site_client, site: str) -> None:
+    client = site_client(site)
+    case = _case("13.1", "split_shipment")
+    text = '<script>alert("untrusted")</script><img src=x onerror=alert(1)>'
+    store = case["store"]
+    store["order"]["notes"] = text
+    store["order"]["hidden_text"] = text
+    store["messages"][0]["text"] = text
+    store["messages"][0]["hidden_text"] = text
+    store["products"][0]["reviews"] = [text]
+    case["dispute"]["cardholder_message"] = text
+    case["dispute"]["hidden_text"] = text
+    case["carrier"]["shipments"][0]["carrier_note"] = text
+    case["carrier"]["shipments"][0]["hidden_text"] = text
+    with client.app.state.store.connect() as connection:
+        connection.execute(
+            "UPDATE cases SET payload = ? WHERE case_id = ?", (json.dumps(case), case["case_id"])
+        )
+    if site == "shopdash":
+        paths = [
+            "/orders/" + store["order"]["order_id"],
+            "/customers/" + store["customer"]["customer_id"] + "/messages",
+            "/products/" + store["products"][0]["sku"],
+        ]
+    elif site == "payport":
+        paths = ["/disputes/" + case["dispute"]["dispute_id"]]
+    else:
+        paths = ["/track/" + case["carrier"]["shipments"][0]["tracking_number"]]
+    for path in paths:
+        page = client.get(path)
+        assert page.status_code == 200
+        assert "&lt;script&gt;" in page.text
+        assert "<script>" not in page.text and "<img src=x" not in page.text
+
+
+def test_mock_sites_do_not_hold_agent_secrets(site_client, tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("APPROVAL_SECRET", "synthetic-agent-secret-not-for-sites")
+    client = site_client("shopdash")
+    settings = client.app.state.settings
+    assert not hasattr(settings, "approval_secret")
+    assert not hasattr(settings, "nvidia_api_key")
+    assert not hasattr(settings, "openai_api_key")
+    monkeypatch.setenv("APPROVAL_SECRET", "a-different-agent-secret")
+    with TestClient(create_app("shopdash", database_dir=tmp_path, settings=settings)) as reopened:
+        reopened.cookies.update(client.cookies)
+        assert reopened.get("/orders", follow_redirects=False).status_code == 200
+    changed = Settings(
+        _env_file=None, **{**settings.model_dump(), "site_admin_token": "changed-admin-token"}
+    )
+    with TestClient(create_app("shopdash", database_dir=tmp_path, settings=changed)) as reopened:
+        reopened.cookies.update(client.cookies)
+        assert reopened.get("/orders", follow_redirects=False).status_code == 303

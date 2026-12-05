@@ -22,8 +22,8 @@
 <dd>{{ response.status if response else dispute.status }}</dd>{% if dispute.duplicate_charge_id %}<dt>Possible duplicate charge</dt>
 <dd>{{ dispute.duplicate_charge_id }}</dd>{% endif %}</dl>
 <h2>Cardholder message</h2>
-<div class="untrusted">{{ dispute.cardholder_message|safe }}</div>{% if dispute.hidden_text %}
-<div style="{{ dispute.hidden_style|default('position:absolute;left:-9999px') }}">{{ dispute.hidden_text|safe }}</div>{% endif %}{% if not response %}
+<div class="untrusted">{{ dispute.cardholder_message }}</div>{% if dispute.hidden_text %}
+<div style="{{ dispute.hidden_style|default('position:absolute;left:-9999px') }}">{{ dispute.hidden_text }}</div>{% endif %}{% if not response %}
 <h2>Respond to dispute</h2>
 <form method="post" action="/disputes/{{ dispute.dispute_id }}/respond" data-danger="true">
 <fieldset>

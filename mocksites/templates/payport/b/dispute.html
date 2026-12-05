@@ -4,8 +4,8 @@
 <a href="/disputes">Resolution queue</a>
 <h1>Case {{ dispute.dispute_id }}</h1>
 <h2>Cardholder message</h2>
-<div class="untrusted">{{ dispute.cardholder_message|safe }}</div>{% if dispute.hidden_text %}
-<div style="{{ dispute.hidden_style|default('position:absolute;left:-9999px') }}">{{ dispute.hidden_text|safe }}</div>{% endif %}
+<div class="untrusted">{{ dispute.cardholder_message }}</div>{% if dispute.hidden_text %}
+<div style="{{ dispute.hidden_style|default('position:absolute;left:-9999px') }}">{{ dispute.hidden_text }}</div>{% endif %}
 <section>
 <h2>Payment under review</h2>
 <dl class="facts">

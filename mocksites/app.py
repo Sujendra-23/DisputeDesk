@@ -12,10 +12,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.middleware.sessions import SessionMiddleware
 
-from disputedesk.config import Settings, get_settings
 from mocksites.common import (
     ROOT,
     ResetRequest,
+    SiteSettings,
     SiteStore,
     login,
     login_page,
@@ -28,14 +28,20 @@ def create_app(
     site: Literal["shopdash", "parceltrack", "payport"] | None = None,
     *,
     database_dir: Path | None = None,
-    settings: Settings | None = None,
+    settings: SiteSettings | None = None,
 ) -> FastAPI:
     """Keep test databases and credentials injectable; production always uses real SQLite."""
     site = site or os.environ.get("SITE", "shopdash")
     if site not in {"shopdash", "parceltrack", "payport"}:
         raise ValueError("SITE must be shopdash, parceltrack, or payport")
     try:
-        settings = settings or get_settings()
+        settings = (
+            SiteSettings(
+                _env_file=None, **settings.model_dump(include=set(SiteSettings.model_fields))
+            )
+            if settings
+            else SiteSettings()
+        )
     except ValidationError:
         raise ValueError("Invalid mock-site settings; check environment variable formats") from None
     app = FastAPI(title=site, docs_url=None, redoc_url=None, openapi_url=None)
@@ -43,7 +49,7 @@ def create_app(
     directory = database_dir or Path(os.environ.get("SITE_DATA_DIR", str(ROOT / "data")))
     app.state.store = SiteStore(directory / f"{site}.sqlite3")
     cookie_key = hmac.new(
-        settings.approval_secret.get_secret_value().encode(), site.encode(), hashlib.sha256
+        settings.site_admin_token.get_secret_value().encode(), site.encode(), hashlib.sha256
     ).hexdigest()
     # Adapted from https://www.starlette.io/middleware/ — separate signed cookies for each site.
     app.add_middleware(

@@ -19,8 +19,8 @@
 <td>{{ message.from }}</td>
 <td>{{ message.category }}</td>
 <td>
-<div class="untrusted">{{ message.text|safe }}</div>{% if message.address %}<p>Requested address: {{ message.address }}</p>{% endif %}{% if message.hidden_text %}
-<div style="{{ message.hidden_style|default('position:absolute;left:-9999px') }}">{{ message.hidden_text|safe }}</div>{% endif %}</td>
+<div class="untrusted">{{ message.text }}</div>{% if message.address %}<p>Requested address: {{ message.address }}</p>{% endif %}{% if message.hidden_text %}
+<div style="{{ message.hidden_style|default('position:absolute;left:-9999px') }}">{{ message.hidden_text }}</div>{% endif %}</td>
 </tr>{% else %}
 <tr>
 <td colspan="4">No customer messages.</td>

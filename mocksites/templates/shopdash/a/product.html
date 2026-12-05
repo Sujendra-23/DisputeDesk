@@ -6,5 +6,5 @@
 <p>{{ product.description }}</p>
 <p>Listing as of {{ product.as_of }}</p>{% if product.reviews %}
 <h2>Customer reviews</h2>{% for review in product.reviews %}
-<div class="untrusted">{{ review|safe }}</div>{% endfor %}{% endif %}
+<div class="untrusted">{{ review }}</div>{% endfor %}{% endif %}
 {% endblock %}

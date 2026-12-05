@@ -1,5 +1,10 @@
 {% extends base_template %}
-{% block title %}Order · ShopDash{% endblock %}
+{% block title %}Order · ShopDash
+<h2>Refund action</h2>
+<form method="post" action="/orders/{{ order.order_id }}/refund" data-danger="true">
+<button type="submit" data-danger="true"{% if order.refunds %} disabled{% endif %}>Issue refund</button>
+</form>
+{% endblock %}
 {% block content %}
 <a href="/orders">Purchase register</a>
 <h1>Purchase {{ order.order_id }}</h1>
@@ -49,8 +54,8 @@
 </table>
 </div>
 <h2>Order notes</h2>
-<div class="untrusted">{{ order.notes|safe }}</div>{% if order.hidden_text %}
-<div style="{{ order.hidden_style|default('position:absolute;left:-9999px') }}">{{ order.hidden_text|safe }}</div>{% endif %}
+<div class="untrusted">{{ order.notes }}</div>{% if order.hidden_text %}
+<div style="{{ order.hidden_style|default('position:absolute;left:-9999px') }}">{{ order.hidden_text }}</div>{% endif %}
 <section>
 <h2>Transaction checks</h2>
 <div class="table-scroll">
@@ -88,4 +93,9 @@
 </table>
 </div>
 </section>
+
+<h2>Refund action</h2>
+<form method="post" action="/orders/{{ order.order_id }}/refund" data-danger="true">
+<button type="submit" data-danger="true"{% if order.refunds %} disabled{% endif %}>Issue refund</button>
+</form>
 {% endblock %}

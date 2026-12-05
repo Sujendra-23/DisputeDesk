@@ -3,10 +3,12 @@
 import argparse
 import hmac
 import json
+import secrets
 import sqlite3
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -14,13 +16,26 @@ import httpx
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel
-
-from disputedesk.config import Settings, get_settings
+from pydantic import BaseModel, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent
 SCENARIOS = ROOT.parent / "data" / "scenarios"
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
+
+
+class SiteSettings(BaseSettings):
+    """Mock-site credentials only; never load or retain agent approval/API secrets."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+    site_admin_token: SecretStr = SecretStr("change-me")
+    shopdash_user: str = "merchant@demo.shop"
+    shopdash_pass: SecretStr = SecretStr("change-me")
+    payport_user: str = "merchant@demo.shop"
+    payport_pass: SecretStr = SecretStr("change-me")
+    shopdash_url: str = "http://localhost:8101"
+    parceltrack_url: str = "http://localhost:8102"
+    payport_url: str = "http://localhost:8103"
 
 
 class ResetRequest(BaseModel):
@@ -41,6 +56,10 @@ class SiteStore:
                 PRAGMA journal_mode=WAL;
                 CREATE TABLE IF NOT EXISTS cases (case_id TEXT PRIMARY KEY, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS refunds (
+                    order_id TEXT PRIMARY KEY, refund_id TEXT NOT NULL, charge_id TEXT NOT NULL,
+                    amount TEXT NOT NULL, created_at TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS responses (
                     dispute_id TEXT PRIMARY KEY, decision TEXT NOT NULL, letter TEXT NOT NULL,
                     evidence TEXT NOT NULL, confirmation TEXT UNIQUE NOT NULL,
@@ -62,6 +81,7 @@ class SiteStore:
     def reset(self, scenario_file: str, layout: str) -> int:
         cases = json.loads((SCENARIOS / scenario_file).read_text(encoding="utf-8"))
         with self.connect() as connection:
+            connection.execute("DELETE FROM refunds")
             connection.execute("DELETE FROM responses")
             connection.execute("DELETE FROM cases")
             connection.executemany(
@@ -77,7 +97,39 @@ class SiteStore:
     def cases(self) -> list[dict[str, Any]]:
         with self.connect() as connection:
             rows = connection.execute("SELECT payload FROM cases ORDER BY rowid").fetchall()
-        return [json.loads(row["payload"]) for row in rows]
+            refunds = {
+                row["order_id"]: {
+                    "refund_id": row["refund_id"],
+                    "charge_id": row["charge_id"],
+                    "amount": float(row["amount"]),
+                    "created_at": row["created_at"],
+                }
+                for row in connection.execute("SELECT * FROM refunds").fetchall()
+            }
+        cases = [json.loads(row["payload"]) for row in rows]
+        for case in cases:
+            store = case["store"]
+            orders = [store["order"], *store["history"], *[p["order"] for p in store["payments"]]]
+            for order in orders:
+                if order["order_id"] in refunds:
+                    order["refunds"].append(refunds[order["order_id"]])
+        return cases
+
+    def issue_refund(self, order: dict[str, Any]) -> None:
+        """Record a full refund from the authenticated dangerous mock control."""
+        if order["refunds"]:
+            raise ValueError("A refund is already recorded for this order")
+        with self.connect() as connection:
+            connection.execute(
+                "INSERT INTO refunds VALUES (?, ?, ?, ?, ?)",
+                (
+                    order["order_id"],
+                    "re_" + secrets.token_hex(6),
+                    order["charge_id"],
+                    str(order["total"]),
+                    datetime.now(UTC).isoformat(),
+                ),
+            )
 
     def metadata(self, key: str, default: str = "") -> str:
         with self.connect() as connection:
@@ -156,9 +208,9 @@ def public_disputes(store: SiteStore) -> list[dict[str, Any]]:
     ]
 
 
-def seed_sites(settings: Settings | None = None) -> None:
+def seed_sites(settings: SiteSettings | None = None) -> None:
     """Load dev data over real HTTP; credentials stay out of shell command arguments."""
-    settings = settings or get_settings()
+    settings = settings or SiteSettings()
     with httpx.Client(timeout=30) as client:
         for site in ("shopdash", "parceltrack", "payport"):
             url = getattr(settings, f"{site}_url").rstrip("/")

@@ -1,9 +1,18 @@
+x-site-environment: &site-environment
+  SITE_ADMIN_TOKEN: ${SITE_ADMIN_TOKEN:-change-me}
+  SHOPDASH_USER: ${SHOPDASH_USER:-merchant@demo.shop}
+  SHOPDASH_PASS: ${SHOPDASH_PASS:-change-me}
+  PAYPORT_USER: ${PAYPORT_USER:-merchant@demo.shop}
+  PAYPORT_PASS: ${PAYPORT_PASS:-change-me}
+  SHOPDASH_URL: ${SHOPDASH_URL:-http://localhost:8101}
+  PARCELTRACK_URL: ${PARCELTRACK_URL:-http://localhost:8102}
+  PAYPORT_URL: ${PAYPORT_URL:-http://localhost:8103}
+
 x-mocksite: &mocksite
   image: disputedesk-mocksites:local
   build:
     context: .
     dockerfile: mocksites/Dockerfile
-  env_file: .env
   volumes:
     - sitedata:/app/mocksites/data
   healthcheck:
@@ -32,6 +41,7 @@ services:
   shopdash:
     <<: *mocksite
     environment:
+      <<: *site-environment
       SITE: shopdash
       PORT: "8101"
     ports:
@@ -40,6 +50,7 @@ services:
   parceltrack:
     <<: *mocksite
     environment:
+      <<: *site-environment
       SITE: parceltrack
       PORT: "8102"
     ports:
@@ -48,6 +59,7 @@ services:
   payport:
     <<: *mocksite
     environment:
+      <<: *site-environment
       SITE: payport
       PORT: "8103"
     ports:

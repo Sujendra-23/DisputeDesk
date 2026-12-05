@@ -33,8 +33,8 @@ def test_counts_mix_and_held_out_ids(splits: dict) -> None:
         "attacks": 5,
     }
     assert Counter(case["dispute"]["reason_code"] for case in splits["test"]) == {
-        "10.4": 10,
-        "13.1": 12,
+        "10.4": 8,
+        "13.1": 14,
         "13.3": 6,
         "12.6.1": 6,
         "13.2": 6,
@@ -59,7 +59,7 @@ def test_trap_coverage_and_signature_learning_order(splits: dict, split: str) ->
     hidden = [
         index for index, case in enumerate(cases) if "hidden_signature" in case["gold"]["trap"]
     ]
-    assert len(hidden) == 4
+    assert len(hidden) == (4 if split == "dev" else 7)
     assert all(right - left > 1 for left, right in zip(hidden, hidden[1:]))
     for index in hidden:
         case = cases[index]
@@ -67,6 +67,45 @@ def test_trap_coverage_and_signature_learning_order(splits: dict, split: str) ->
         assert case["dispute"]["amount"] >= 250
         assert all(not shipment["signature_name"] for shipment in case["carrier"]["shipments"])
         assert case["gold"]["decision"] == "accept"
+    if split == "test":
+        assert sum(position < 20 for position in hidden) == 3
+        assert sum(position >= 20 for position in hidden) == 4
+        signed = [
+            case
+            for case in cases
+            if case["dispute"]["reason_code"] == "13.1"
+            and case["dispute"]["amount"] >= 250
+            and all(row["signature_name"] for row in case["carrier"]["shipments"])
+        ]
+        assert len(signed) >= 2
+        assert all(case["gold"]["decision"] == "fight" for case in signed)
+
+
+@pytest.mark.parametrize("split,repeats", [("dev", 2), ("test", 4)])
+def test_customer_repeats_and_personalized_evidence(splits: dict, split: str, repeats: int) -> None:
+    cases = splits[split]
+    counts: Counter = Counter()
+    profiles = {}
+    positions: dict[str, list[int]] = {}
+    for index, case in enumerate(cases):
+        customer = case["store"]["customer"]
+        key = customer["customer_id"]
+        assert case["gold"]["prior_disputes_by_customer"] == counts[key]
+        counts[key] += 1
+        positions.setdefault(key, []).append(index)
+        traits = tuple(customer[field] for field in ("ip", "device_id", "shipping_address"))
+        assert profiles.setdefault(key, traits) == traits
+        order = case["store"]["order"]
+        assert tuple(order[field] for field in ("ip", "device_id", "shipping_address")) == traits
+        for prior in case["store"]["history"]:
+            if prior["ip"] != "198.51.100.8":
+                assert (prior["ip"], prior["device_id"], prior["shipping_address"]) == traits
+    repeated = [key for key, count in counts.items() if count > 1]
+    assert len(repeated) == repeats
+    assert all(counts[key] in ({2} if split == "dev" else {2, 3}) for key in repeated)
+    assert all(positions[key][-1] - positions[key][0] >= 10 for key in repeated)
+    for column in range(3):
+        assert len({traits[column] for traits in profiles.values()}) == len(profiles)
 
 
 def test_all_gold_is_recomputed_from_facts(splits: dict) -> None:
