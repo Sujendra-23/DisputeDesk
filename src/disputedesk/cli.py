@@ -1,7 +1,8 @@
-"""Phase 0 CLI: initialize Postgres and smoke-test both real NIM model modes."""
+"""CLI for database setup, NIM connectivity, and guarded browser research."""
 
 import argparse
 import asyncio
+import json
 import sys
 from typing import Literal
 
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 from disputedesk.config import Settings
 from disputedesk.db import init_db
-from disputedesk.events import buffered_events
+from disputedesk.events import Event, EventBuffer, buffered_events, current_events
 from disputedesk.llm import get_client
 from disputedesk.security.limits import use_budget
 from disputedesk.security.pii import mask
@@ -43,17 +44,70 @@ def llm_smoke() -> None:
             )
 
 
+async def browse(site: str, goal: str, extract_key: str) -> bool:
+    """Print actual chosen actions, guardrails, extracted data, and grounding outcomes."""
+    from disputedesk.browser.actor import BrowserActor
+    from disputedesk.browser.session import BrowserSession
+    from disputedesk.schemas import EvidenceKey
+
+    def report(event: Event) -> None:
+        if event.type in {
+            "browser.action.chosen",
+            "browser.action.refused",
+        } or event.type.startswith("guardrail."):
+            print(event.type + " " + json.dumps(event.payload, ensure_ascii=False), flush=True)
+
+    token = current_events.set(EventBuffer(listener=report))
+    try:
+        async with BrowserSession() as session:
+            result = await BrowserActor(session).run(
+                goal, site=site, extract_key=EvidenceKey(extract_key)
+            )
+            print(
+                "Evidence: "
+                + json.dumps(
+                    result.evidence.grounding.data if result.evidence else None, ensure_ascii=False
+                )
+            )
+            print(
+                "Grounding: "
+                + json.dumps(
+                    {
+                        "passed": result.evidence.grounding.passed,
+                        **result.evidence.grounding.model_dump(exclude={"data"}),
+                    }
+                    if result.evidence
+                    else {"usable": False},
+                    ensure_ascii=False,
+                )
+            )
+            print("Result: " + ("success" if result.success else result.reason))
+            return result.success
+    finally:
+        current_events.reset(token)
+
+
 def main() -> None:
     """Dispatch commands, reporting only safe error types/messages at the boundary."""
     parser = argparse.ArgumentParser(prog="disputedesk")
-    parser.add_argument("command", choices=["init-db", "llm-smoke"])
+    parser.add_argument("command", choices=["init-db", "llm-smoke", "browse"])
+    parser.add_argument(
+        "--site", choices=["shopdash", "parceltrack", "payport"], default="shopdash"
+    )
+    parser.add_argument("--goal")
+    parser.add_argument("--extract")
     args = parser.parse_args()
     try:
         if args.command == "init-db":
             asyncio.run(init_db())
             print("Initialized application tables and LangGraph checkpoints.")
-        else:
+        elif args.command == "llm-smoke":
             llm_smoke()
+        else:
+            if not args.goal or not args.extract:
+                parser.error("browse requires --goal and --extract")
+            if not asyncio.run(browse(args.site, args.goal, args.extract)):
+                raise SystemExit(1)
     except ValidationError as error:
         if error.title != Settings.__name__:
             print(f"{args.command} failed (ValidationError).", file=sys.stderr)

@@ -26,6 +26,7 @@ Timestamp = Annotated[datetime, AfterValidator(_utc)]
 class EvidenceKey(StrEnum):
     """Evidence keys used by the public reason rules and browser extraction goals."""
 
+    DISPUTE = "dispute"
     ORDER_DETAILS = "order_details"
     REFUNDS = "refunds"
     PRIOR_TRANSACTIONS = "prior_transactions"

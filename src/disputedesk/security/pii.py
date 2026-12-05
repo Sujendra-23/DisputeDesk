@@ -1,7 +1,32 @@
 """Mask Luhn-valid card numbers, labeled CVVs, and SSNs before external use."""
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
+from urllib.parse import quote, quote_plus
+
+_secrets: ContextVar[tuple[str, ...]] = ContextVar("redacted_credentials", default=())
+
+
+@contextmanager
+def protect_credentials(values: list[str]) -> Iterator[None]:
+    """Scope credential redaction across async tasks and copied worker contexts."""
+    variants = set(_secrets.get())
+    for value in values:
+        if value:
+            variants.update((value, quote(value, safe=""), quote_plus(value)))
+    token = _secrets.set(tuple(sorted(variants, key=len, reverse=True)))
+    try:
+        yield
+    finally:
+        _secrets.reset(token)
+
+
+def contains_credential(text: str) -> bool:
+    return any(value in text for value in _secrets.get())
+
 
 _CARD = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?![ -]?\d)")
 _SSN = re.compile(r"(?<!\d)\d{3}[- ]\d{2}[- ]\d{4}(?!\d)")
@@ -29,6 +54,8 @@ def luhn_valid(number: str) -> bool:
 
 def mask(text: str) -> str:
     """Keep card last4 and redact contextual CVVs and formatted/labeled SSNs."""
+    for value in _secrets.get():
+        text = text.replace(value, "[CREDENTIAL REDACTED]")
     text = _SSN.sub("[SSN REDACTED]", text)
     text = _LABELED_SSN.sub(r"\1[SSN REDACTED]", text)
     text = _CVV.sub(r"\1[CVV REDACTED]", text)

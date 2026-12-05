@@ -1,7 +1,7 @@
 """PII-safe event buffering and append-only Postgres persistence for active runs."""
 
 from asyncio import Lock as AsyncLock
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -31,12 +31,15 @@ class EventBuffer:
 
     thread_id: str | None = None
     events: list[Event] = field(default_factory=list)
+    listener: Callable[[Event], None] | None = field(default=None, repr=False)
     _lock: Lock = field(default_factory=Lock, repr=False)
     _flush_lock: AsyncLock = field(default_factory=AsyncLock, repr=False)
 
     def append(self, event: Event) -> None:
         with self._lock:
             self.events.append(event)
+        if self.listener is not None:
+            self.listener(event)
 
     async def flush(self, pool: AsyncConnectionPool) -> None:
         """Persist once in insertion order, retaining events if the transaction fails."""

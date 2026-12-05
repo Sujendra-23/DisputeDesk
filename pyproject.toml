@@ -31,6 +31,7 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "llm: requires network/LLM access and RUN_LLM_TESTS=1",
     "postgres: requires running Postgres and RUN_POSTGRES_TESTS=1",
+    "browser: local HTTP and Chromium integration; requires RUN_BROWSER_TESTS=1",
 ]
 
 [tool.ruff]
