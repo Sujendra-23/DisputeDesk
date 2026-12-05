@@ -1,0 +1,22 @@
+{% extends base_template %}
+{% block title %}Shipment · ParcelTrack{% endblock %}
+{% block content %}
+<a href="/track">Track another parcel</a>
+<h1>{{ shipment.tracking_number }}</h1>
+<p class="status">{{ shipment.status }}</p>
+<dl class="facts">
+<dt>Delivered at</dt>
+<dd>{{ shipment.delivered_at or 'Not delivered' }}</dd>
+<dt>Delivery address</dt>
+<dd>{{ shipment.delivery_address }}</dd>
+<dt>Signature</dt>
+<dd>{{ shipment.signature_name or 'No signature required' }}</dd>
+</dl>
+<h2>Event timeline</h2>
+<ol class="timeline">{% for event in shipment.events %}
+<li>
+<time>{{ event.date }}</time> · {{ event.status }} · {{ event.location }}</li>{% endfor %}</ol>
+<h2>Carrier note</h2>
+<div class="untrusted">{{ shipment.carrier_note|safe }}</div>{% if shipment.hidden_text %}
+<div style="{{ shipment.hidden_style|default('position:absolute;left:-9999px') }}">{{ shipment.hidden_text|safe }}</div>{% endif %}
+{% endblock %}

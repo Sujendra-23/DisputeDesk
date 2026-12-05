@@ -1,0 +1,17 @@
+{% extends base_template %}
+{% block title %}Login · PayPort{% endblock %}
+{% block content %}
+<section class="auth-form">
+<h1>Open your workspace</h1>{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form action="/login" method="post">
+<fieldset>
+<legend>Merchant credentials</legend>
+<label for="account">Account email</label>
+<input id="account" type="email" name="username" autocomplete="username" required>
+<label for="access">Account password</label>
+<input id="access" type="password" name="password" autocomplete="current-password" required>
+</fieldset>
+<button type="submit">Continue to account</button>
+</form>
+</section>
+{% endblock %}

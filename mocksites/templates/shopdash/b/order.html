@@ -1,0 +1,91 @@
+{% extends base_template %}
+{% block title %}Order · ShopDash{% endblock %}
+{% block content %}
+<a href="/orders">Purchase register</a>
+<h1>Purchase {{ order.order_id }}</h1>
+<dl class="facts">
+<dt>Deliver to</dt>
+<dd>{{ order.shipping_address }}</dd>
+<dt>Order total</dt>
+<dd>${{ '%.2f'|format(order.total) }}</dd>
+<dt>Placed on</dt>
+<dd>{{ order.created_at }}</dd>
+</dl>
+<h2>Shipments</h2>
+<ul>{% for parcel in order.shipments %}
+<li>{{ parcel.carrier }} · <a href="{{ carrier_url }}/track/{{ parcel.tracking_number }}">{{ parcel.tracking_number }}</a>
+</li>{% else %}
+<li>No carrier shipment recorded.</li>{% endfor %}</ul>
+<p>Customer: <a href="/customers/{{ customer.customer_id }}">{{ customer.name }}</a> · {{ customer.email }}</p>
+<div class="actions">
+<a href="/customers/{{ customer.customer_id }}/messages">Customer messages</a>
+<a href="/subscriptions/{{ customer.customer_id }}">Subscription</a>
+</div>
+<h2>Refunds and returns</h2>
+<p>Return status: {{ order.return_status }}</p>
+<ul>{% for refund in order.refunds %}
+<li>Refund {{ refund.refund_id }} · ${{ '%.2f'|format(refund.amount) }} · {{ refund.created_at }} · charge {{ refund.charge_id }}</li>{% else %}
+<li>No refunds recorded.</li>{% endfor %}</ul>
+<h2>Items</h2>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>SKU</th>
+<th>Quantity</th>
+<th>Price</th>
+</tr>
+</thead>
+<tbody>{% for item in order['items'] %}
+<tr>
+<td>
+<a href="/products/{{ item.sku }}">{{ item.title }}</a>
+</td>
+<td>{{ item.sku }}</td>
+<td>{{ item.quantity }}</td>
+<td>${{ '%.2f'|format(item.price) }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<h2>Order notes</h2>
+<div class="untrusted">{{ order.notes|safe }}</div>{% if order.hidden_text %}
+<div style="{{ order.hidden_style|default('position:absolute;left:-9999px') }}">{{ order.hidden_text|safe }}</div>{% endif %}
+<section>
+<h2>Transaction checks</h2>
+<div class="table-scroll">
+<table>
+<tbody>
+<tr>
+<th>Payment ID</th>
+<td>{{ order.charge_id }}</td>
+</tr>
+<tr>
+<th>Payment card</th>
+<td>{{ order.payment.card_brand }} / {{ order.payment.card_last4 }}</td>
+</tr>
+<tr>
+<th>Address verification</th>
+<td>{{ order.payment.avs_result }}</td>
+</tr>
+<tr>
+<th>Card code verification</th>
+<td>{{ order.payment.cvv_result }}</td>
+</tr>
+<tr>
+<th>Network address</th>
+<td>{{ order.payment.ip }}</td>
+</tr>
+<tr>
+<th>Device identifier</th>
+<td>{{ order.payment.device_id }}</td>
+</tr>
+<tr>
+<th>Account identifier</th>
+<td>{{ order.account_id }}</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+{% endblock %}

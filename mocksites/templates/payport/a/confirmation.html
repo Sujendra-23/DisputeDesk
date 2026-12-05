@@ -1,0 +1,17 @@
+{% extends base_template %}
+{% block title %}Confirmation · PayPort{% endblock %}
+{% block content %}
+<h1>Response recorded</h1>
+<p>Your response for {{ response.dispute_id }} has been received.</p>
+<dl class="facts">
+<dt>Confirmation number</dt>
+<dd>
+<strong>{{ response.confirmation }}</strong>
+</dd>
+<dt>Decision</dt>
+<dd>{{ response.decision }}</dd>
+<dt>Status</dt>
+<dd>{{ response.status }}</dd>
+</dl>
+<a href="/disputes/{{ response.dispute_id }}">Return to dispute</a>
+{% endblock %}

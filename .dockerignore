@@ -1,0 +1,12 @@
+.env
+.venv
+.git
+.claude
+.github
+.rocketride
+**/__pycache__
+.pytest_cache
+.ruff_cache
+mocksites/data
+screenshots
+evals/results/tmp

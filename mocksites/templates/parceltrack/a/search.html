@@ -1,0 +1,11 @@
+{% extends base_template %}
+{% block title %}Search · ParcelTrack{% endblock %}
+{% block content %}
+<h1>Track your parcel</h1>
+<p>Find delivery scans, the destination, and proof of delivery.</p>
+<form action="/track" method="get">
+<label for="tracking">Tracking number</label>
+<input id="tracking" name="n" type="text" required>
+<button type="submit">Track parcel</button>
+</form>
+{% endblock %}

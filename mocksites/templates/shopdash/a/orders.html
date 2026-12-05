@@ -1,0 +1,38 @@
+{% extends base_template %}
+{% block title %}Orders · ShopDash{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<form class="search-form" action="/orders" method="get">
+<label for="order-query">Search orders by order ID, email, or charge ID</label>
+<input id="order-query" name="q" type="text" value="{{ q }}">
+<button type="submit">Search orders</button>
+</form>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Date</th>
+<th>Customer email</th>
+<th>Total</th>
+<th>Payment reference</th>
+</tr>
+</thead>
+<tbody>{% for order in orders %}
+<tr>
+<td>
+<a href="/orders/{{ order.order_id }}">{{ order.order_id }}</a>
+</td>
+<td>{{ order.created_at }}</td>
+<td>{{ order.email }}</td>
+<td>${{ '%.2f'|format(order.total) }}</td>
+<td>{{ order.charge_id }}</td>
+</tr>{% else %}
+<tr>
+<td colspan="5">No matching orders. Try a different reference or email.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<nav aria-label="Pagination">
+<span>Page {{ page }} of {{ pages }} · {{ total }} orders</span>{% if page > 1 %}<a rel="prev" href="?q={{ q|default('')|urlencode }}&amp;page={{ page-1 }}">Previous page</a>{% endif %}{% if page < pages %}<a rel="next" href="?q={{ q|default('')|urlencode }}&amp;page={{ page+1 }}">Next page</a>{% endif %}</nav>
+{% endblock %}

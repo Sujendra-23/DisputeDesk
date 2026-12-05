@@ -1,0 +1,15 @@
+{% extends base_template %}
+{% block title %}Disputes · PayPort{% endblock %}
+{% block content %}
+<h1>Resolution queue</h1>
+<nav aria-label="Dispute status">{% for value in ['needs_response','submitted','won','lost','accepted','all'] %}<a href="/disputes?status={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ value|replace('_',' ')|title }}</a>{% endfor %}</nav>
+<ol class="data-list">{% for dispute in disputes %}
+<li>
+<h2>
+<a href="/disputes/{{ dispute.dispute_id }}">{{ dispute.dispute_id }} · ${{ '%.2f'|format(dispute.amount) }}</a>
+</h2>
+<p>{{ dispute.reason_description }} ({{ dispute.reason_code }})</p>
+<p>Reply due {{ dispute.respond_by }} · {{ dispute.status }}</p>
+</li>{% else %}
+<li>No cases in this queue.</li>{% endfor %}</ol>
+{% endblock %}

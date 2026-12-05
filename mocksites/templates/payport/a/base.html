@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PayPort{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="payport layout-a">
+<a href="#content" class="notice">Skip to content</a>
+<header class="app-bar">
+<a class="brand" href="/">PayPort</a>
+<nav aria-label="Main navigation">
+<a href="/disputes">Disputes</a>
+<a href="/disputes?status=all">All activity</a>
+<form action="/logout" method="post">
+<button class="secondary" type="submit">Sign out</button>
+</form>
+</nav>
+</header>
+<p class="notice">Settlement notice: daily payouts are processed at 17:00. Review response deadlines in your queue.</p>
+<main id="content">{% block content %}{% endblock %}<footer>Synthetic demonstration data · PayPort local test site</footer>
+</main>
+</body>
+</html>

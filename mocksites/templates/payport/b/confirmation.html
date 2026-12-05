@@ -1,0 +1,27 @@
+{% extends base_template %}
+{% block title %}Confirmation · PayPort{% endblock %}
+{% block content %}
+<h1>Submission receipt</h1>
+<p>
+<strong>{{ response.confirmation }}</strong>
+</p>
+<div class="table-scroll">
+<table>
+<tbody>
+<tr>
+<th>Case reference</th>
+<td>{{ response.dispute_id }}</td>
+</tr>
+<tr>
+<th>Recorded action</th>
+<td>{{ response.decision }}</td>
+</tr>
+<tr>
+<th>Processing state</th>
+<td>{{ response.status }}</td>
+</tr>
+</tbody>
+</table>
+</div>
+<a href="/disputes/{{ response.dispute_id }}">View case record</a>
+{% endblock %}

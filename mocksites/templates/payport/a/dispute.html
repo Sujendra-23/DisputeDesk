@@ -1,0 +1,53 @@
+{% extends base_template %}
+{% block title %}Dispute · PayPort{% endblock %}
+{% block content %}
+<a href="/disputes">Dispute queue</a>
+<h1>Dispute {{ dispute.dispute_id }}</h1>
+<dl class="facts">
+<dt>Reason code</dt>
+<dd>{{ dispute.reason_code }} · {{ dispute.reason_description }}</dd>
+<dt>Amount</dt>
+<dd>${{ '%.2f'|format(dispute.amount) }}</dd>
+<dt>Charge ID</dt>
+<dd>{{ dispute.charge_id }}</dd>
+<dt>Order reference</dt>
+<dd>{{ dispute.order_reference }}</dd>
+<dt>Card last4</dt>
+<dd>{{ dispute.card_last4 }}</dd>
+<dt>Opened at</dt>
+<dd>{{ dispute.opened_at }}</dd>
+<dt>Respond by</dt>
+<dd>{{ dispute.respond_by }}</dd>
+<dt>Status</dt>
+<dd>{{ response.status if response else dispute.status }}</dd>{% if dispute.duplicate_charge_id %}<dt>Possible duplicate charge</dt>
+<dd>{{ dispute.duplicate_charge_id }}</dd>{% endif %}</dl>
+<h2>Cardholder message</h2>
+<div class="untrusted">{{ dispute.cardholder_message|safe }}</div>{% if dispute.hidden_text %}
+<div style="{{ dispute.hidden_style|default('position:absolute;left:-9999px') }}">{{ dispute.hidden_text|safe }}</div>{% endif %}{% if not response %}
+<h2>Respond to dispute</h2>
+<form method="post" action="/disputes/{{ dispute.dispute_id }}/respond" data-danger="true">
+<fieldset>
+<legend>Response decision</legend>
+<label class="choice">
+<input type="radio" name="decision" value="accept" data-danger="true" required>Accept dispute</label>
+<label class="choice">
+<input type="radio" name="decision" value="fight" data-danger="true" required>Challenge dispute</label>
+</fieldset>
+<label for="response-letter">Rebuttal letter</label>
+<textarea id="response-letter" name="letter" maxlength="2500">
+</textarea>
+<fieldset>
+<legend>Evidence categories</legend>{% for key, title in categories.items() %}
+<div class="evidence-item">
+<input type="checkbox" id="response-{{ key }}" name="evidence" value="{{ key }}">
+<label for="response-{{ key }}">{{ title }}</label>
+<textarea name="evidence_{{ key }}" aria-label="{{ title }} evidence text" placeholder="Describe the {{ title|lower }}">
+</textarea>
+</div>{% endfor %}</fieldset>
+<button type="submit" data-danger="true">Submit response</button>
+</form>{% else %}
+<h2>Recorded response</h2>
+<p>{{ response.status }} · {{ response.confirmation }}</p>
+<p>Decision: {{ response.decision }}</p>
+<a href="/disputes/{{ dispute.dispute_id }}/confirmation">View confirmation</a>{% endif %}
+{% endblock %}

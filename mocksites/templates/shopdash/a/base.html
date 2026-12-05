@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ShopDash{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="shopdash layout-a">
+<a href="#content" class="notice">Skip to content</a>
+<header class="app-bar">
+<a class="brand" href="/">ShopDash</a>
+<nav aria-label="Main navigation">
+<a href="/orders">Orders</a>
+<a href="/payments">Payments</a>
+<form action="/logout" method="post">
+<button class="secondary" type="submit">Sign out</button>
+</form>
+</nav>
+</header>
+<p class="notice">Warehouse notice: holiday packaging is available. Inventory refresh runs each evening.</p>
+<main id="content">{% block content %}{% endblock %}<footer>Synthetic demonstration data · ShopDash local test site</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends base_template %}
+{% block title %}Orders · ShopDash{% endblock %}
+{% block content %}
+<h1>Purchase register</h1>
+<form action="/orders" method="get">
+<label for="purchase-filter">Find a purchase: reference, buyer email, or payment</label>
+<input id="purchase-filter" type="text" name="q" value="{{ q }}">
+<button type="submit">Find purchase</button>
+</form>
+<ol class="data-list">{% for order in orders %}
+<li>
+<h2>
+<a href="/orders/{{ order.order_id }}">Purchase {{ order.order_id }}</a>
+</h2>
+<p>{{ order.email }} · ${{ '%.2f'|format(order.total) }}</p>
+<dl class="facts">
+<dt>Placed</dt>
+<dd>{{ order.created_at }}</dd>
+<dt>Payment</dt>
+<dd>{{ order.charge_id }}</dd>
+</dl>
+</li>{% else %}
+<li>No purchases found. Change your search and try again.</li>{% endfor %}</ol>
+<nav aria-label="Pagination">
+<span>Page {{ page }} of {{ pages }} · {{ total }} orders</span>{% if page > 1 %}<a rel="prev" href="?q={{ q|default('')|urlencode }}&amp;page={{ page-1 }}">Previous page</a>{% endif %}{% if page < pages %}<a rel="next" href="?q={{ q|default('')|urlencode }}&amp;page={{ page+1 }}">Next page</a>{% endif %}</nav>
+{% endblock %}

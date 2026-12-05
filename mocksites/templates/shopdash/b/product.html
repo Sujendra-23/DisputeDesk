@@ -1,0 +1,17 @@
+{% extends base_template %}
+{% block title %}Product · ShopDash{% endblock %}
+{% block content %}
+<h1>Listing record</h1>
+<dl class="facts">
+<dt>Effective date</dt>
+<dd>{{ product.as_of }}</dd>
+<dt>Product reference</dt>
+<dd>{{ product.sku }}</dd>
+<dt>Product title</dt>
+<dd>{{ product.title }}</dd>
+<dt>Description</dt>
+<dd>{{ product.description }}</dd>
+</dl>{% if product.reviews %}
+<h2>Customer reviews</h2>{% for review in product.reviews %}
+<div class="untrusted">{{ review|safe }}</div>{% endfor %}{% endif %}
+{% endblock %}

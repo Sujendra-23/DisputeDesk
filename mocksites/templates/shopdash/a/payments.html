@@ -1,0 +1,30 @@
+{% extends base_template %}
+{% block title %}Payments · ShopDash{% endblock %}
+{% block content %}
+<h1>Payment lookup</h1>
+<form action="/payments" method="get">
+<label for="charge">Charge ID</label>
+<input id="charge" name="charge_id" type="text" value="{{ charge_id }}">
+<button type="submit">Find payment</button>
+</form>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Charge</th>
+<th>Order</th>
+</tr>
+</thead>
+<tbody>{% for payment in payments %}
+<tr>
+<td>{{ payment.charge_id }}</td>
+<td>
+<a href="/orders/{{ payment.order_id }}">{{ payment.order_id }}</a>
+</td>
+</tr>{% else %}
+<tr>
+<td colspan="2">No matching payment. Enter a charge reference.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

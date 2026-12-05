@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ParcelTrack{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="parceltrack layout-a">
+<a href="#content" class="notice">Skip to content</a>
+<header class="app-bar">
+<a class="brand" href="/">ParcelTrack</a>
+<nav aria-label="Main navigation">
+<a href="/track">Track a parcel</a>
+</nav>
+</header>
+<p class="notice">Service notice: remote routes may need an extra business day. Check the latest scan below.</p>
+<main id="content">{% block content %}{% endblock %}<footer>Synthetic demonstration data · ParcelTrack local test site</footer>
+</main>
+</body>
+</html>

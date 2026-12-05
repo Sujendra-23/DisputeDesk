@@ -1,0 +1,15 @@
+{% extends base_template %}
+{% block title %}Search · ParcelTrack{% endblock %}
+{% block content %}
+<section>
+<h1>Where is your delivery?</h1>
+<form method="get" action="/track">
+<fieldset>
+<legend>Shipment lookup</legend>
+<label for="parcel-reference">Parcel reference</label>
+<input id="parcel-reference" name="n" type="text" required>
+</fieldset>
+<button type="submit">Find shipment</button>
+</form>
+</section>
+{% endblock %}

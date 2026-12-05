@@ -1,0 +1,25 @@
+{% extends base_template %}
+{% block title %}Subscription · ShopDash{% endblock %}
+{% block content %}
+<a href="/customers/{{ customer.customer_id }}">Customer profile</a>
+<h1>Subscription · {{ customer.name }}</h1>
+<a href="/customers/{{ customer.customer_id }}/messages">Check customer messages</a>{% if subscription %}
+<h2>Login events</h2>
+<ul>{% for login in subscription.login_events %}
+<li>{{ login.date }} · {{ login.ip }}</li>{% else %}
+<li>No login events.</li>{% endfor %}</ul>
+<h2>Usage logs</h2>
+<ul>{% for event in subscription.usage_events %}
+<li>{{ event.date }} · {{ event.action }}</li>{% else %}
+<li>No usage events.</li>{% endfor %}</ul>
+<h2>Cancellation requests</h2>
+<ul>{% for cancellation in subscription.cancel_requests %}
+<li>{{ cancellation.date }} · {{ cancellation.channel }}</li>{% else %}
+<li>No cancellation requests on the subscription page. Check customer messages for support requests.</li>{% endfor %}</ul>
+<h2>{{ subscription.plan }}</h2>
+<p>Billing date: {{ subscription.billing_date }}</p>
+<h3>Billing history</h3>
+<ul>{% for date in subscription.billing_dates %}
+<li>{{ date }}</li>{% endfor %}</ul>
+<p>{{ subscription.cancellation_policy }}</p>{% else %}<p>This customer has no recurring subscription.</p>{% endif %}
+{% endblock %}

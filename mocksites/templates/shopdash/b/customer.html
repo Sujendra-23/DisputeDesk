@@ -1,0 +1,33 @@
+{% extends base_template %}
+{% block title %}Customer · ShopDash{% endblock %}
+{% block content %}
+<h1>{{ customer.name }}</h1>
+<p>{{ customer.customer_id }} · {{ customer.email }} · Account {{ customer.account_id }}</p>
+<p>Customer since {{ customer.created_at }}</p>
+<div class="actions">
+<a href="/customers/{{ customer.customer_id }}/messages">View messages</a>
+<a href="/subscriptions/{{ customer.customer_id }}">View subscription</a>
+</div>
+<h2>Purchase timeline</h2>
+<nav aria-label="Pagination">
+<span>Page {{ page }} of {{ pages }} · {{ total }} orders</span>{% if page > 1 %}<a rel="prev" href="?q={{ q|default('')|urlencode }}&amp;page={{ page-1 }}">Previous page</a>{% endif %}{% if page < pages %}<a rel="next" href="?q={{ q|default('')|urlencode }}&amp;page={{ page+1 }}">Next page</a>{% endif %}</nav>
+<ol class="data-list">{% for order in orders %}
+<li>
+<h3>
+<a href="/orders/{{ order.order_id }}">{{ order.order_id }}</a> · ${{ '%.2f'|format(order.total) }}</h3>
+<dl class="facts">
+<dt>Transaction date</dt>
+<dd>{{ order.created_at }}</dd>
+<dt>Network address</dt>
+<dd>{{ order.ip }}</dd>
+<dt>Device fingerprint</dt>
+<dd>{{ order.device_id }}</dd>
+<dt>Deliver to</dt>
+<dd>{{ order.shipping_address }}</dd>
+<dt>Account</dt>
+<dd>{{ order.account_id }}</dd>
+<dt>Disputed</dt>
+<dd>{{ 'yes' if order.disputed else 'no' }}</dd>
+</dl>
+</li>{% endfor %}</ol>
+{% endblock %}

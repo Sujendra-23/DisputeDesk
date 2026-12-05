@@ -1,0 +1,14 @@
+{% extends base_template %}
+{% block title %}Payments · ShopDash{% endblock %}
+{% block content %}
+<h1>Find an order by payment</h1>
+<form method="get" action="/payments">
+<label for="payment-reference">Payment reference</label>
+<input id="payment-reference" type="text" name="charge_id" value="{{ charge_id }}">
+<button type="submit">Look up reference</button>
+</form>
+<ul class="data-list">{% for payment in payments %}
+<li>Payment {{ payment.charge_id }} belongs to <a href="/orders/{{ payment.order_id }}">purchase {{ payment.order_id }}</a>
+</li>{% else %}
+<li>No payment matches this reference.</li>{% endfor %}</ul>
+{% endblock %}

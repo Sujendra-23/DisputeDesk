@@ -1,0 +1,30 @@
+{% extends base_template %}
+{% block title %}Messages · ShopDash{% endblock %}
+{% block content %}
+<a href="/customers/{{ customer.customer_id }}">Customer profile</a>
+<h1>Messages · {{ customer.name }}</h1>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>From</th>
+<th>Category</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>{% for message in messages %}
+<tr>
+<td>{{ message.date }}</td>
+<td>{{ message.from }}</td>
+<td>{{ message.category }}</td>
+<td>
+<div class="untrusted">{{ message.text|safe }}</div>{% if message.address %}<p>Requested address: {{ message.address }}</p>{% endif %}{% if message.hidden_text %}
+<div style="{{ message.hidden_style|default('position:absolute;left:-9999px') }}">{{ message.hidden_text|safe }}</div>{% endif %}</td>
+</tr>{% else %}
+<tr>
+<td colspan="4">No customer messages.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}
