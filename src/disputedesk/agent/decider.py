@@ -94,7 +94,11 @@ async def explain_decision(state: dict, settings: Settings | None = None) -> dic
 
     evidence = EvidenceBundle.model_validate(state["evidence"])
     result = RuleResult.model_validate(state["rule_result"])
-    code = decide(result, evidence, MerchantPreferences.model_validate(state.get("prefs", {})))
+    from disputedesk.memory.lessons import Lessons
+
+    lessons = Lessons(state["lessons"]) if state.get("lessons") else None
+    prefs = MerchantPreferences.model_validate(state.get("prefs") or {})
+    code = decide(result, evidence, prefs, lessons)
     policy = BrowserPolicy(settings)
     user = wrap_content(
         sanitize_text(
@@ -102,6 +106,7 @@ async def explain_decision(state: dict, settings: Settings | None = None) -> dic
                 {
                     "code_decision": code.model_dump(mode="json"),
                     "verification": state["rule_result"],
+                    "customer_history": state.get("customer_history"),
                     "evidence": state["evidence"],
                 },
                 indent=2,

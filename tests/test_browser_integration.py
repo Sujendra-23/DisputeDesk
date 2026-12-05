@@ -534,7 +534,12 @@ async def test_actor_recovers_from_model_errors_with_explicit_fake(sites, monkey
         assert (
             sum(
                 e.type == "browser.action.refused"
-                and e.payload.get("reason") == "model output invalid"
+                and e.payload.get("reason")
+                == (
+                    "model output invalid"
+                    if error_name == "LLMOutputError"
+                    else "model provider unavailable or rate limited"
+                )
                 for e in events.events
             )
             == 2

@@ -30,7 +30,7 @@ class FakePool:
 
 async def test_interrupt_flushes_then_reject_resumes_without_submission(monkeypatch):
     case = generate()["dev"][0]
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None, memory="off")  # Unit fakes: no memory DB.
     flushes, submitted = [], []
 
     class FakeActor:
@@ -176,7 +176,7 @@ async def test_budget_exhaustion_records_case_and_never_reaches_approval(monkeyp
     from disputedesk.security.limits import BudgetExceeded
 
     case = generate()["dev"][0]
-    settings = Settings(_env_file=None)
+    settings = Settings(_env_file=None, memory="off")  # Unit fakes: no memory DB.
     visited, approvals, submitted = [], [], []
 
     class FakeActor:

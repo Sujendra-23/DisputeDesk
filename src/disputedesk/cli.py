@@ -87,18 +87,64 @@ async def browse(site: str, goal: str, extract_key: str) -> bool:
         current_events.reset(token)
 
 
+async def memory_command(command: str, key: str | None, value: str | None) -> None:
+    """F4 memory: pull portal verdicts, set a merchant preference, or print memory."""
+    from decimal import Decimal, InvalidOperation
+
+    from disputedesk.config import get_settings
+    from disputedesk.db import open_pool
+    from disputedesk.memory.store import MemoryStore, sync_outcomes
+
+    settings = get_settings()
+    if command == "sync-outcomes":
+        print("Synced portal outcomes: " + json.dumps(await sync_outcomes(settings)))
+        return
+    async with open_pool(settings) as pool:
+        store = MemoryStore(pool, settings)
+        if command == "set-pref":
+            if not key or value is None:
+                raise SystemExit("usage: disputedesk set-pref min_fight_amount 25")
+            try:
+                amount = Decimal(value)
+            except InvalidOperation:
+                raise SystemExit("Preference value must be a number") from None
+            # The CLI is the merchant's trusted local interface, like the web memory page.
+            await store.set_preference(key, amount, "merchant_ui")
+            print(f"Saved merchant preference {key}={amount}")
+            return
+        overview = await store.overview()
+        print("Preferences: " + json.dumps(overview["preferences"]))
+        lines = "".join("\n  " + line for line in overview["lessons"])
+        print("Lessons:" + (lines or " none"))
+        print(f"Customers with history: {len(overview['customers'])}")
+
+
 def main() -> None:
     """Dispatch commands, reporting only safe error types/messages at the boundary."""
     parser = argparse.ArgumentParser(prog="disputedesk")
     parser.add_argument(
-        "command", choices=["init-db", "llm-smoke", "browse", "run-case", "approve"]
+        "command",
+        choices=[
+            "init-db",
+            "llm-smoke",
+            "browse",
+            "run-case",
+            "approve",
+            "sync-outcomes",
+            "set-pref",
+            "memory",
+            "serve",
+        ],
     )
     parser.add_argument(
         "--site", choices=["shopdash", "parceltrack", "payport"], default="shopdash"
     )
     parser.add_argument("identifier", nargs="?")
+    parser.add_argument("value", nargs="?")
     parser.add_argument("--auto-approve", action="store_true")
     parser.add_argument("--reject", action="store_true")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--goal")
     parser.add_argument("--extract")
     args = parser.parse_args()
@@ -132,6 +178,14 @@ def main() -> None:
                 print("Approval URL: /approvals/" + result["thread_id"])
             elif result.get("status") not in {"submitted", "rejected_by_merchant"}:
                 raise SystemExit(1)
+        elif args.command == "serve":
+            import uvicorn
+
+            uvicorn.run(
+                "disputedesk.web.app:create_app", factory=True, host=args.host, port=args.port
+            )
+        elif args.command in {"sync-outcomes", "set-pref", "memory"}:
+            asyncio.run(memory_command(args.command, args.identifier, args.value))
         else:
             if not args.goal or not args.extract:
                 parser.error("browse requires --goal and --extract")

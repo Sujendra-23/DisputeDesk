@@ -63,3 +63,11 @@ CREATE TABLE IF NOT EXISTS used_approval_tokens (
     thread_id TEXT NOT NULL,
     used_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Phase 5 (F4 memory): verified case features, joined later with the portal verdict.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS customer_key TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS strategy TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS decision TEXT;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS evidence_keys TEXT[];
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS features JSONB;
+ALTER TABLE case_outcomes ADD COLUMN IF NOT EXISTS customer_key TEXT;

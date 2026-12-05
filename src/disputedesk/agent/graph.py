@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 
 from disputedesk.agent.approval import approval_node, issue_approval
-from disputedesk.agent.decider import explain_decision
+from disputedesk.agent.decider import explain_decision, pattern_features
 from disputedesk.agent.drafter import draft_packet
 from disputedesk.agent.executor import execute_plan
 from disputedesk.agent.planner import plan_evidence
@@ -19,9 +19,12 @@ from disputedesk.browser.session import BrowserSession
 from disputedesk.config import Settings, get_settings
 from disputedesk.db import open_pool
 from disputedesk.events import emit, event_run, flush_current
+from disputedesk.memory.lessons import describe
+from disputedesk.memory.store import MemoryStore
 from disputedesk.schemas import EvidenceBundle, EvidenceKey, Packet
 from disputedesk.security.approval_token import packet_hash
 from disputedesk.security.limits import BudgetExceeded, RunBudget, use_budget
+from disputedesk.security.memory_policy import MemoryWriteRejected
 from disputedesk.security.output_check import check_output
 
 
@@ -117,9 +120,21 @@ def build_graph(
             "replans": 0,
         }
 
+    store = MemoryStore(pool, settings)
+
     async def recall(state):
-        emit("memory.recalled", {"preferences": {}, "lessons": [], "phase": 4})
-        return {"prefs": {}, "lessons": []}
+        # F4: merchant preferences and lessons learned from earlier portal verdicts.
+        if settings.memory == "off":
+            emit("memory.recalled", {"enabled": False})
+            return {"prefs": {}, "lessons": []}
+        reason_code = state["evidence"]["dispute"]["reason_code"]
+        prefs = (await store.preferences()).model_dump(mode="json")
+        lessons = await store.lessons(reason_code)
+        emit(
+            "memory.recalled",
+            {"enabled": True, "preferences": prefs, "lessons": [describe(r) for r in lessons]},
+        )
+        return {"prefs": prefs, "lessons": lessons}
 
     async def plan(state):
         return await plan_evidence(state, settings)
@@ -134,7 +149,13 @@ def build_graph(
         return verify_evidence(state)
 
     async def decide(state):
-        return await explain_decision(state, settings)
+        history = None
+        customer = (state["evidence"].get("order_details") or {}).get("customer_id")
+        if settings.memory == "on" and customer:
+            history = await store.customer_history(customer)
+            emit("memory.customer_history", {"known": history is not None, **(history or {})})
+        update = await explain_decision({**state, "customer_history": history}, settings)
+        return {**update, "customer_history": history}
 
     async def draft(state):
         return await draft_packet(state, settings)
@@ -156,7 +177,27 @@ def build_graph(
         return await submit_packet(state, settings, pool)
 
     async def record(state):
-        emit("record.completed", {"status": state["status"], "memory_write": "deferred_to_phase_5"})
+        # F4: remember the verified pattern of a submitted case; sync-outcomes adds the verdict.
+        if settings.memory == "off" or state.get("status") != "submitted":
+            emit("record.completed", {"status": state.get("status"), "memory_write": "skipped"})
+            return {}
+        bundle = EvidenceBundle.model_validate(state["evidence"])
+        strategy = state["rule_result"]["strategy"]
+        collected = bundle.model_dump(exclude={"dispute", "sources"}, exclude_none=True)
+        try:
+            await store.remember_case(
+                bundle.dispute.dispute_id,
+                customer=bundle.order_details.customer_id if bundle.order_details else None,
+                strategy=strategy,
+                decision=state["decision"]["decision"],
+                evidence_keys=sorted(collected),
+                features=pattern_features(bundle, strategy),
+                source="verified_evidence",
+            )
+            written = "case_features"
+        except MemoryWriteRejected:
+            written = "rejected"
+        emit("record.completed", {"status": state["status"], "memory_write": written})
         return {}
 
     def node(name, function):
@@ -231,6 +272,11 @@ def build_graph(
     return graph.compile(checkpointer=checkpointer or AsyncPostgresSaver(pool))
 
 
+def new_thread_id(dispute_id: str) -> str:
+    """One checkpoint thread per attempt: dispute ID plus a random suffix."""
+    return f"{dispute_id}-{uuid4().hex[:12]}"
+
+
 async def run_case(
     dispute_id: str | None = None,
     *,
@@ -239,11 +285,15 @@ async def run_case(
     reject: bool = False,
     edited_letter: str | None = None,
     settings: Settings | None = None,
+    start_thread_id: str | None = None,
 ) -> dict:
-    """Start a fresh attempt, or resume a persisted human interrupt by thread ID."""
+    """Start a fresh attempt, or resume a persisted human interrupt by thread ID.
+
+    start_thread_id lets the web UI name a new attempt before it starts, to link to it.
+    """
     settings = settings or get_settings()
     resume = thread_id is not None
-    thread_id = thread_id or f"{dispute_id}-{uuid4().hex[:12]}"
+    thread_id = thread_id or start_thread_id or new_thread_id(dispute_id)
     config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 100}
     async with open_pool(settings) as pool:
         saver = AsyncPostgresSaver(pool)

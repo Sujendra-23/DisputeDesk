@@ -20,5 +20,6 @@ class AgentState(TypedDict, total=False):
     confirmation: str
     prefs: dict
     lessons: list
+    customer_history: dict | None
     budget: dict
     step_results: list[dict]
