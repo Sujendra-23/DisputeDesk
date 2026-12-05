@@ -553,3 +553,23 @@ def test_rulebook_contains_all_public_codes_and_no_issuer_policy() -> None:
     assert "signature" not in text and "250" not in text
     for rule in RULEBOOK.values():
         assert K.REFUNDS in rule.required_evidence
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("No signature required", None),  # ParcelTrack's placeholder (eval run 2, D-1038)
+        ("Signature not required", None),
+        ("none", None),
+        ("N/A", None),
+        ("  ", None),
+        (None, None),
+        ("Avery Morgan", "Avery Morgan"),
+        ("Nona Noel", "Nona Noel"),  # real names containing "no"/"none" prefixes survive
+    ],
+)
+def test_signature_placeholder_is_not_a_signature(raw: str | None, expected: str | None) -> None:
+    from disputedesk.schemas import DeliveryTracking
+
+    row = DeliveryTracking(tracking_number="PT-1", status="delivered", signature_name=raw)
+    assert row.signature_name == expected

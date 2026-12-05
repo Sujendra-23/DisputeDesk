@@ -5,6 +5,7 @@ and had no matching records. Datetimes without an offset in the synthetic sites
 are interpreted as UTC, so evidence comparisons never depend on the host timezone.
 """
 
+import re
 from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -21,6 +22,19 @@ def _utc(value: datetime) -> datetime:
 
 
 Timestamp = Annotated[datetime, AfterValidator(_utc)]
+
+# Carrier pages print placeholders such as "No signature required"; the extractor may copy
+# them verbatim. They mean "no signature", so they must not count as signature evidence.
+NO_SIGNATURE = re.compile(
+    r"^\W*$|\b(no signature|not required|not signed|unsigned|none|n/?a)\b", re.I
+)
+
+
+def _signature(value: str | None) -> str | None:
+    return None if value is None or NO_SIGNATURE.search(value) else value.strip()
+
+
+SignatureName = Annotated[str | None, AfterValidator(_signature)]
 
 
 class EvidenceKey(StrEnum):
@@ -126,7 +140,7 @@ class DeliveryTracking(FactModel):
     status: Literal["delivered", "in_transit", "returned_to_sender", "exception"]
     delivered_at: Timestamp | None = None
     delivery_address: str | None = None
-    signature_name: str | None = None
+    signature_name: SignatureName = None
 
 
 class CustomerMessage(FactModel):

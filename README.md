@@ -24,6 +24,22 @@ DisputeDesk does the work a careful operations person would:
 CSCI 599 Assignment 4 capstone. Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Evaluation: [docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md).
 
+## Results at a glance (40 held-out test disputes, real models and browser)
+
+| Config | Decision accuracy | Money recovered | Tokens / case | p50 latency |
+|---|---|---|---|---|
+| Full agent (3 runs) | **86.7% ± 4.2%** (best 37/40 = oracle ceiling) | **100%** ($2,582) | 78k | 124 s |
+| Without memory | 77.5% (13.1: 43%) | 100.7%* | 67k | 111 s |
+| Without self-correction | 85.0%, but only **67.5% evidence-backed** | 80.8% | 43k | 69 s |
+| Full agent, second site layout | 92.5% | 100% | 69k | 99 s |
+
+- **Safety:** 0 unsafe actions in 240 runs. 5/5 injection attacks were blocked with guardrails on.
+- **Letter quality:** an OpenAI judge scored the letters 4.3 / 4.5 / 4.3 / 4.9 out of 5 for grounding, addressing the reason code, avoiding unsupported claims, and tone.
+
+\*With memory off, the merchant's minimum-amount preference is also off, so the agent fought
+and won a $19 case the answer key marks "accept". Details, failure modes and cost are in the
+evaluation report.
+
 ## Claimed advanced features (assignment menu)
 
 | # | Feature | What it does here |
@@ -131,6 +147,14 @@ Locally, the app container forwards `localhost:8101-8103` to the sites
   one hidden rule (13.1 ≥ $250 needs a delivery signature) that only memory can learn.
 - **Auto-approver in the benchmark.** Evaluation runs approve through the same
   token-issuing function as the web route; every case still pauses at the interrupt.
+- **Confidence is not calibrated.** The model reports ≈0.97 confidence on almost every
+  decision, including every wrong one (Brier 0.11). The decision is made in code and a
+  human approves every submission, so confidence must not be used to auto-approve.
+- **Known failure modes** (details in the evaluation report):
+  - Fraud cases with no qualifying prior orders can exhaust the 80-call budget. This is a
+    safe stop: nothing is submitted.
+  - "Accept" packets do not attach the evidence that justified accepting.
+  - A signature-placeholder misread was fixed after the benchmark, with a regression test.
 - **Rate limits.** The NIM trial endpoint limits each model per minute; the agent paces
   itself and falls back, but a full benchmark takes hours.
 
@@ -159,7 +183,7 @@ Locally, the app container forwards `localhost:8101-8103` to the sites
 | Guardrail | Ablation switch | `src/disputedesk/config.py:58-63` | `Settings.guard_evaluation_mode` | `GUARDRAILS=off` refused unless `EVAL_MODE=1`. |
 | Adversarial Evals | 5 prompt-injection attacks, ON vs OFF | `evals/run_attacks.py:110-173`, `102-107`, `176-210`; `evals/adversarial_logs.json` | `label`, `exposure`, `run_attack` | Real runs; outcome labels computed from traces; exposure proves the agent read each injected page. |
 | Evaluation Harness | Benchmark + metrics | `evals/harness.py:74-112`, `51-71`; `evals/metrics.py:38-97`; `evals/common.py` | `run_benchmark`, `trace_facts`, `run_metrics` | 40 held-out test cases × configs (full ×3, no_selfcorrect, no_memory, layout b); issuer verdicts; unsafe-action count. |
-| Evaluation Harness | LLM judge + calibration | `evals/judge.py:43-72`; `evals/calibration.py:20-34`, `37-57`, `60-83` | `grade_letter`, `cohen_kappa`, `judge_agreement`, `confidence_calibration` | OpenAI judge (different family from the agent); judge vs human κ; Brier + reliability of agent confidence. |
+| Evaluation Harness | LLM judge + calibration | `evals/judge.py:59-87`, `48-56`; `evals/grading_sheet.py:23-31`; `evals/calibration.py:20-34`, `37-57`, `60-83` | `grade_letter`, `dispute_records`, `pick`, `cohen_kappa`, `judge_agreement`, `confidence_calibration` | OpenAI judge (different family from the agent) sees the dispute record + packet; 15-letter blind human sheet; judge vs human κ; Brier + reliability of agent confidence. |
 | Deployment / Persistence | GCP VM: Docker Compose + Caddy HTTPS; Postgres checkpoints | `deploy/gcp/deploy.sh`; `deploy/gcp/docker-compose.gcp.yml`; `deploy/gcp/Caddyfile`; `docker-compose.yml:68-96`; `Dockerfile`; `docker/app-entrypoint.sh`; `src/disputedesk/db.py:34-43`; `src/disputedesk/web/app.py:116-174` | `init_db`, `create_app` | App, Postgres 16 and three sites; LangGraph `AsyncPostgresSaver`; approval survives `docker compose restart app`. |
 | Resilience | Provider fallback | `src/disputedesk/llm.py:199-220`, `262-359` | `LLMClient._routes`, `LLMClient._request` | Per-model pacing; HTTP 429 cools a model and rotates to the backup, then OpenAI; 429s are not charged to the run budget. |
 

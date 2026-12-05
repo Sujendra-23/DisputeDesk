@@ -2,7 +2,11 @@
 
 The judge is a different model family from the agent (NIM Nemotron writes the
 letters), which limits self-preference bias. Each letter is scored 1-5 on four
-criteria from its own packet evidence; tokens and cost are recorded.
+criteria against the facts the agent had: the processor's dispute record (the
+public PayPort fields, never the gold label) and the evidence packet. Version 1 of
+the judge saw only the packet and penalized true dispute IDs and dates as
+unsupported; that run is kept as *_judge_v1_no_dispute_record.json for the report.
+Tokens and cost are recorded.
   PYTHONPATH=. uv run python -m evals.judge evals/results/<run>.json [--run 1]
 Writes <run>_judge.json next to the results file.
 """
@@ -16,12 +20,13 @@ from pydantic import BaseModel, Field
 
 from disputedesk.config import get_settings
 from disputedesk.llm import MOST_EXPENSIVE, OPENAI_PRICES
+from disputedesk.schemas import Dispute
 from disputedesk.security.pii import mask
 
 CRITERIA = ("grounded", "addresses_reason_code", "no_unsupported_claims", "tone")
 RUBRIC = """You grade a merchant's chargeback response letter. Score each criterion 1-5:
-- grounded: every factual claim in the letter is supported by the supplied evidence facts
-  (5 = all claims supported, 1 = mostly unsupported).
+- grounded: every factual claim in the letter is supported by the supplied dispute record
+  or evidence facts (5 = all claims supported, 1 = mostly unsupported).
 - addresses_reason_code: the letter answers the card-network reason code's actual question
   (e.g. 13.1 = was it delivered; 10.4 = is the cardholder linked to prior undisputed orders).
 - no_unsupported_claims: no invented facts, amounts, dates, policies or legal claims
@@ -40,10 +45,20 @@ class Grade(BaseModel):
     justification: str = ""
 
 
-def grade_letter(client: OpenAI, model: str, case: dict) -> tuple[Grade, dict]:
+def dispute_records(split: str) -> dict[str, dict]:
+    """The PayPort dispute fields the agent read (schemas.Dispute), without gold labels."""
+    scenarios = json.loads(Path(f"data/scenarios/{split}.json").read_text())
+    return {
+        row["dispute"]["dispute_id"]: {
+            key: value for key, value in row["dispute"].items() if key in Dispute.model_fields
+        }
+        for row in scenarios
+    }
+
+
+def grade_letter(client: OpenAI, model: str, case: dict, dispute: dict) -> tuple[Grade, dict]:
     payload = {
-        "reason_code": case["reason_code"],
-        "amount": case["amount"],
+        "dispute_record": dispute,
         "decision": case["decision"],
         "strategy": case["strategy"],
         "evidence": case["packet_evidence"],
@@ -81,9 +96,12 @@ def main(results: Path, run: int) -> Path:
     )
     report = json.loads(results.read_text())
     cases = [c for c in report["runs"][run - 1]["cases"] if c.get("letter")]
+    disputes = dispute_records(report["split"])
     grades, cost = [], 0.0
     for case in cases:
-        grade, usage = grade_letter(client, settings.judge_model, case)
+        grade, usage = grade_letter(
+            client, settings.judge_model, case, disputes[case["dispute_id"]]
+        )
         cost += usage["cost_usd"]
         grades.append(
             {

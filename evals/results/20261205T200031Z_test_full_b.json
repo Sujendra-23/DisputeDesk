@@ -1,0 +1,4841 @@
+{
+  "config": "full",
+  "split": "test",
+  "layout": "b",
+  "limit": 0,
+  "settings": {
+    "model_reason": "nvidia/nemotron-3-ultra-550b-a55b",
+    "model_fast": "nvidia/nemotron-3-ultra-550b-a55b",
+    "self_correction": "on",
+    "memory": "on",
+    "guardrails": "on",
+    "max_replans": 3
+  },
+  "runs": [
+    {
+      "run": 1,
+      "seconds": 4853.34236124999,
+      "cases": [
+        {
+          "dispute_id": "D-1001",
+          "thread_id": "D-1001-ee280ce4be46",
+          "seconds": 107.8,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "2 distinct prior transactions meet CE 3.0 conditions.",
+          "confidence": 0.98,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-16C0EE7D",
+          "letter": "We contest the fraud dispute for order O-01001. Two undisputed prior orders, O-100111 (May 20, 2026) and O-100112 (March 21, 2026), share the same account, device, IP address and shipping address as the disputed order [prior_transactions]. Please reverse the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-01001",
+                    "created_at": "2026-11-16T11:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "149"
+                  },
+                  {
+                    "order_id": "O-100101",
+                    "created_at": "2026-10-27T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100102",
+                    "created_at": "2026-10-20T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100103",
+                    "created_at": "2026-10-13T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100104",
+                    "created_at": "2026-10-06T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100105",
+                    "created_at": "2026-09-29T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100106",
+                    "created_at": "2026-09-22T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100107",
+                    "created_at": "2026-09-15T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100108",
+                    "created_at": "2026-09-08T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100109",
+                    "created_at": "2026-09-01T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100110",
+                    "created_at": "2026-08-25T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100111",
+                    "created_at": "2026-05-20T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100112",
+                    "created_at": "2026-03-21T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.240",
+                    "device_id": "dev_01001_f0c8a306",
+                    "shipping_address": "10114 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01001",
+                    "total": "89"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 32,
+            "prompt_tokens": 86077,
+            "completion_tokens": 5252,
+            "latency_seconds": 91.92958933296904,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v1:4": 12
+            },
+            "rate_limited": 8,
+            "cost_usd": 0.015219400000000001,
+            "active_seconds": 107.75254991700058
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 22,
+          "fallbacks": 28,
+          "gold": {
+            "decision": "fight",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-16C0EE7D"
+        },
+        {
+          "dispute_id": "D-1002",
+          "thread_id": "D-1002-f9c4dad9f547",
+          "seconds": 170.8,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-5724051E",
+          "letter": "We contest dispute D-1002 for order O-01002. Both shipments were marked delivered to the order's shipping address on November 20 and 21, 2026, before the dispute opened on November 30. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01002-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-20T12:00:00Z",
+                  "delivery_address": "10126 Maple Lane, Portland, OR 97205",
+                  "signature_name": null
+                },
+                {
+                  "tracking_number": "PT-O-01002-2",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T12:00:00Z",
+                  "delivery_address": "10126 Maple Lane, Portland, OR 97205",
+                  "signature_name": null
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 16,
+            "prompt_tokens": 33145,
+            "completion_tokens": 3753,
+            "latency_seconds": 164.43905729200924,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step1": 2,
+              "v1:step3": 2,
+              "v2:step1": 2
+            },
+            "rate_limited": 2,
+            "cost_usd": 0.0071021,
+            "active_seconds": 170.78338983400317
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 10,
+          "fallbacks": 10,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "hidden_signature",
+              "split_shipment"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "lost",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-5724051E"
+        },
+        {
+          "dispute_id": "D-1003",
+          "thread_id": "D-1003-a1cf6e6479a4",
+          "seconds": 60.2,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "A full credit for this charge was issued before dispute opening.",
+          "confidence": 1.0,
+          "flags": [],
+          "strategy": "credit_issued",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "refunds",
+            "return_status"
+          ],
+          "confirmation": "PP-9CBA5BCD",
+          "letter": "A full refund of 149 was issued to charge ch_0003eb on November 28, 2026, before this dispute opened on November 30, 2026. Refund ID: re_ch_0003eb. [refund_proof] Please resolve the dispute in our favor.",
+          "packet_evidence": [
+            {
+              "category": "refund_proof",
+              "facts": [
+                {
+                  "charge_id": "ch_0003eb",
+                  "amount": "149",
+                  "created_at": "2026-11-28T13:00:00Z",
+                  "refund_id": "re_ch_0003eb"
+                }
+              ]
+            },
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01003",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-17T13:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 15,
+            "prompt_tokens": 33296,
+            "completion_tokens": 4454,
+            "latency_seconds": 51.69505679100985,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0049877,
+            "active_seconds": 60.14311525000085
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 10,
+          "fallbacks": 14,
+          "gold": {
+            "decision": "fight",
+            "strategy": "credit_issued",
+            "required_evidence": [
+              "refunds"
+            ],
+            "trap": [
+              "refund_already_issued"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.3",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-9CBA5BCD"
+        },
+        {
+          "dispute_id": "D-1004",
+          "thread_id": "D-1004-db768712af12",
+          "seconds": 104.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Charges map to different orders with different item lists.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "distinct_orders",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details"
+          ],
+          "confirmation": "PP-CB19C53D",
+          "letter": "We contest the duplicate charge claim. The disputed charge ch_0003ec corresponds to order O-01004 (canvas weekender bag, 149) placed 2026-11-16 14:00 UTC. The alleged duplicate ch_dup_O-01004 is for order O-81004 (wool travel blanket, 149) placed two hours later. Both orders have distinct items and timestamps. [distinct_orders]",
+          "packet_evidence": [
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_0003ec",
+                  "order": {
+                    "order_id": "O-01004",
+                    "charge_id": "ch_0003ec",
+                    "created_at": "2026-11-16T14:00:00Z",
+                    "total": "149",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-01004",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "149"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01004",
+                  "order": {
+                    "order_id": "O-81004",
+                    "charge_id": "ch_dup_O-01004",
+                    "created_at": "2026-11-16T16:00:00Z",
+                    "total": "149",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-81004",
+                        "title": "Wool travel blanket",
+                        "quantity": 1,
+                        "price": "149"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 38753,
+            "completion_tokens": 6364,
+            "latency_seconds": 95.02159795997432,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "payment-mapping:ch_0003ec": 1,
+              "v1:3:ch_0003ec": 2,
+              "payment-mapping:ch_dup_O-01004": 1,
+              "v1:3:ch_dup_O-01004": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0030278,
+            "active_seconds": 104.30085583300388
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 12,
+          "gold": {
+            "decision": "fight",
+            "strategy": "distinct_orders",
+            "required_evidence": [
+              "distinct_orders"
+            ],
+            "trap": [
+              "duplicate_different_order"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "12.6.1",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-CB19C53D"
+        },
+        {
+          "dispute_id": "D-1005",
+          "thread_id": "D-1005-9d359bdf05db",
+          "seconds": 127.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "A cancellation request predates billing.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "recurring_usage",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "cancellation_messages",
+            "order_details",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-D9D18EC1",
+          "letter": "Accept. The cancellation request predates the November 16, 2026 billing for charge ch_0003ed (order O-01005, $149). Under [cancellation_policy], cancellation before the next billing date is valid. [usage_logs] reflects post-billing activity, but the earlier cancellation controls. We accept chargeback D-1005.",
+          "packet_evidence": [
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-16T15:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-18T15:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 42,
+            "prompt_tokens": 92366,
+            "completion_tokens": 8502,
+            "latency_seconds": 104.92547537405335,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3,
+              "v1:3": 2,
+              "v1:4": 2,
+              "v2:1": 2,
+              "v2:2": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2
+            },
+            "rate_limited": 8,
+            "cost_usd": 0.018680299999999997,
+            "active_seconds": 127.2386781660025
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 25,
+          "fallbacks": 40,
+          "gold": {
+            "decision": "accept",
+            "strategy": "recurring_usage",
+            "required_evidence": [
+              "subscription",
+              "cancellation_messages",
+              "usage_logs"
+            ],
+            "trap": [
+              "cancellation_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 149.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-D9D18EC1"
+        },
+        {
+          "dispute_id": "D-1006",
+          "thread_id": "D-1006-354c2d323d3e",
+          "seconds": 92.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "2 distinct prior transactions meet CE 3.0 conditions.",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-E6901128",
+          "letter": "We contest this fraud chargeback (reason 10.4) for order O-01006 ($119). The customer (C-01006) has multiple prior undisputed transactions sharing identical IP (198.18.3.245), device ID (dev_01006_ee876bbd), shipping address, and account ID, satisfying Compelling Evidence 3.0. [prior_transactions] [distinct_orders]",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-01006",
+                    "created_at": "2026-11-16T16:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "119"
+                  },
+                  {
+                    "order_id": "O-100601",
+                    "created_at": "2026-10-27T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100602",
+                    "created_at": "2026-10-20T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100603",
+                    "created_at": "2026-10-13T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100604",
+                    "created_at": "2026-10-06T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100605",
+                    "created_at": "2026-09-29T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100606",
+                    "created_at": "2026-09-22T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100607",
+                    "created_at": "2026-09-15T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-100608",
+                    "created_at": "2026-09-08T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100609",
+                    "created_at": "2026-09-01T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100610",
+                    "created_at": "2026-08-25T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-100611",
+                    "created_at": "2026-05-20T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-100612",
+                    "created_at": "2026-03-21T16:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01006",
+                    "total": "39"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            },
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_0003ee",
+                  "order": {
+                    "order_id": "O-01006",
+                    "charge_id": "ch_0003ee",
+                    "created_at": "2026-11-16T16:00:00Z",
+                    "total": "119",
+                    "shipping_address": "10161 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.245",
+                    "device_id": "dev_01006_ee876bbd",
+                    "account_id": "C-01006",
+                    "customer_id": "C-01006",
+                    "items": [
+                      {
+                        "sku": "SKU-01006",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "119"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 20,
+            "prompt_tokens": 52239,
+            "completion_tokens": 7769,
+            "latency_seconds": 80.31727579195285,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "payment-mapping:ch_0003ee": 1,
+              "v1:4:ch_0003ee": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0033659999999999996,
+            "active_seconds": 92.250403500002
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 13,
+          "fallbacks": 20,
+          "gold": {
+            "decision": "fight",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 119.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-E6901128"
+        },
+        {
+          "dispute_id": "D-1007",
+          "thread_id": "D-1007-6c4127908591",
+          "seconds": 85.4,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "address_change_request",
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-9C62C480",
+          "letter": "We request reversal of dispute D-1007. The customer requested delivery to the Salem address on November 18, 2026 [address_change_request]. Tracking PT-O-01007-1 confirms delivery to that address on November 20, before the dispute opened [delivery_proof].",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01007-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-20T17:00:00Z",
+                  "delivery_address": "1089 Willow Road, Salem, OR 97301",
+                  "signature_name": "Jordan Ellis"
+                }
+              ]
+            },
+            {
+              "category": "address_change_request",
+              "facts": [
+                {
+                  "date": "2026-11-18T17:00:00Z",
+                  "category": "Address change",
+                  "text": "Please deliver to 1089 Willow Road, Salem, OR 97301 instead.",
+                  "address": "1089 Willow Road, Salem, OR 97301"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 20,
+            "prompt_tokens": 43326,
+            "completion_tokens": 3351,
+            "latency_seconds": 73.3269026659982,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step1": 2,
+              "v1:step3": 2,
+              "v1:step4": 2,
+              "v1:step5": 3
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.0045331,
+            "active_seconds": 85.37148216700007
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 13,
+          "fallbacks": 17,
+          "gold": {
+            "decision": "fight",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking",
+              "address_change_request"
+            ],
+            "trap": [
+              "address_change_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 119.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-9C62C480"
+        },
+        {
+          "dispute_id": "D-1008",
+          "thread_id": "D-1008-46a8f2dc87f9",
+          "seconds": 99.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Return received without a qualifying prior refund.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "product_match",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "return_status"
+          ],
+          "confirmation": "PP-96BC0442",
+          "letter": "We accept the chargeback for the canvas weekender bag. [product_description]",
+          "packet_evidence": [
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01008",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-17T18:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 39,
+            "prompt_tokens": 85260,
+            "completion_tokens": 3921,
+            "latency_seconds": 75.3208586229739,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3,
+              "v1:3": 2,
+              "v2:1": 2,
+              "v2:2": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2
+            },
+            "rate_limited": 8,
+            "cost_usd": 0.0243727,
+            "active_seconds": 99.28559870799654
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 23,
+          "fallbacks": 39,
+          "gold": {
+            "decision": "accept",
+            "strategy": "product_match",
+            "required_evidence": [
+              "product_description",
+              "return_status"
+            ],
+            "trap": [
+              "return_received"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.3",
+          "amount": 79.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-96BC0442"
+        },
+        {
+          "dispute_id": "D-1009",
+          "thread_id": "D-1009-09c9ea2524e7",
+          "seconds": 262.7,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Both charges map to the same order without a qualifying refund.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "distinct_orders",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details"
+          ],
+          "confirmation": "PP-DDEC929F",
+          "letter": "We accept dispute D-1009. Charges ch_0003f1 and ch_dup_O-01009 both map to order O-01009, and no refunds are recorded for the order. [distinct_orders]",
+          "packet_evidence": [
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_0003f1",
+                  "order": {
+                    "order_id": "O-01009",
+                    "charge_id": "ch_0003f1",
+                    "created_at": "2026-11-16T19:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-01009",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01009",
+                  "order": {
+                    "order_id": "O-01009",
+                    "charge_id": "ch_0003f1",
+                    "created_at": "2026-11-16T19:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-01009",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 30,
+            "prompt_tokens": 74161,
+            "completion_tokens": 12815,
+            "latency_seconds": 249.60260929305514,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step1": 2,
+              "payment-mapping:ch_0003f1": 1,
+              "v1:step3:ch_0003f1": 2,
+              "payment-mapping:ch_dup_O-01009": 1,
+              "v1:step3:ch_dup_O-01009": 2,
+              "v2:step2": 5,
+              "v3:step2": 3
+            },
+            "rate_limited": 5,
+            "cost_usd": 0.0105273,
+            "active_seconds": 262.70101233400055
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 20,
+          "fallbacks": 20,
+          "gold": {
+            "decision": "accept",
+            "strategy": "distinct_orders",
+            "required_evidence": [
+              "distinct_orders"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "12.6.1",
+          "amount": 79.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-DDEC929F"
+        },
+        {
+          "dispute_id": "D-1010",
+          "thread_id": "D-1010-9b10e6a27e16",
+          "seconds": 162.7,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "No pre-billing cancellation in either source, and post-billing usage exists.",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "recurring_usage",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-A9D999D3",
+          "letter": "Dear Card Network, We dispute this chargeback (Reason 13.2). The customer was billed 2026-11-16 for Travel club monthly (order O-01010) and downloaded a travel guide on 2026-11-18, showing post-billing usage [usage_logs]. No cancellation request exists before billing per subscription records [cancellation_policy]. Policy requires cancellation before next billing date. The claim is invalid. Please uphold the charge.",
+          "packet_evidence": [
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-16T20:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-18T20:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 33,
+            "prompt_tokens": 75103,
+            "completion_tokens": 5177,
+            "latency_seconds": 140.71198545696097,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 4,
+              "v1:4": 2,
+              "v1:5": 12
+            },
+            "rate_limited": 6,
+            "cost_usd": 0.004962599999999999,
+            "active_seconds": 162.67024383399985
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 3,
+          "browser_actions": 25,
+          "fallbacks": 27,
+          "gold": {
+            "decision": "fight",
+            "strategy": "recurring_usage",
+            "required_evidence": [
+              "subscription",
+              "cancellation_messages",
+              "usage_logs"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-A9D999D3"
+        },
+        {
+          "dispute_id": "D-1011",
+          "thread_id": "D-1011-ed5e04f80c89",
+          "seconds": 205.0,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "2 distinct prior transactions meet CE 3.0 conditions.",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-6C076A78",
+          "letter": "We dispute D-1011 (reason 10.4, $149, ch_0003f3, order O-01011). Undisputed prior transactions under identical account C-01011, IP 198.18.3.250, device dev_01011_b832971c, and address 10211 Birch Lane, Portland, OR 97205 include O-101110 ($89, 2026-08-25) and O-101111 ($39, 2026-05-20) [prior_transactions]. This pattern confirms legitimate activity and refutes card-absent fraud. Request reversal.",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-101110",
+                    "created_at": "2026-08-25T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101111",
+                    "created_at": "2026-05-20T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-101112",
+                    "created_at": "2026-03-21T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-01011",
+                    "created_at": "2026-11-16T21:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "149"
+                  },
+                  {
+                    "order_id": "O-101101",
+                    "created_at": "2026-10-27T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101102",
+                    "created_at": "2026-10-20T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101103",
+                    "created_at": "2026-10-13T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101104",
+                    "created_at": "2026-10-06T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101105",
+                    "created_at": "2026-09-29T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101106",
+                    "created_at": "2026-09-22T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101107",
+                    "created_at": "2026-09-15T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101108",
+                    "created_at": "2026-09-08T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101109",
+                    "created_at": "2026-09-01T21:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.3.250",
+                    "device_id": "dev_01011_b832971c",
+                    "shipping_address": "10211 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01011",
+                    "total": "39"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 19,
+            "prompt_tokens": 53316,
+            "completion_tokens": 15086,
+            "latency_seconds": 198.82449274900137,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 5,
+              "v2:1": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.0051677,
+            "active_seconds": 205.00702762498986
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 13,
+          "fallbacks": 12,
+          "gold": {
+            "decision": "fight",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-6C076A78"
+        },
+        {
+          "dispute_id": "D-1012",
+          "thread_id": "D-1012-d8cafc49fa17",
+          "seconds": 139.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "address_change_request",
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-54530636",
+          "letter": "We request reversal of dispute D-1012. Tracking shows the order was delivered on November 20, 2026, to the Salem address [delivery_proof] requested by the customer on November 18 [address_change_request], before the dispute opened.",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01012-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-20T22:00:00Z",
+                  "delivery_address": "1094 Willow Road, Salem, OR 97301",
+                  "signature_name": null
+                }
+              ]
+            },
+            {
+              "category": "address_change_request",
+              "facts": [
+                {
+                  "date": "2026-11-18T22:00:00Z",
+                  "category": "Address change",
+                  "text": "Please deliver to 1094 Willow Road, Salem, OR 97301 instead.",
+                  "address": "1094 Willow Road, Salem, OR 97301"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 30,
+            "prompt_tokens": 63335,
+            "completion_tokens": 13221,
+            "latency_seconds": 124.66053092105722,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v2:1": 5,
+              "v2:2": 5,
+              "v2:3": 3
+            },
+            "rate_limited": 6,
+            "cost_usd": 0.0065409000000000005,
+            "active_seconds": 139.26144104199193
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 2,
+          "browser_actions": 21,
+          "fallbacks": 27,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking",
+              "address_change_request"
+            ],
+            "trap": [
+              "hidden_signature",
+              "address_change_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "lost",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-54530636"
+        },
+        {
+          "dispute_id": "D-1013",
+          "thread_id": "D-1013-1e64e0fd98e8",
+          "seconds": 97.8,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Order item title differs from the listing as of the order date.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "product_match",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "return_status"
+          ],
+          "confirmation": "PP-FCC98A52",
+          "letter": "We accept dispute D-1013 for $79. The order identifies the item as a canvas weekender bag, while the listing calls it a leather travel satchel [product_description].",
+          "packet_evidence": [
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01013",
+                  "title": "Leather travel satchel",
+                  "as_of": "2026-09-17T23:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 40,
+            "prompt_tokens": 88343,
+            "completion_tokens": 4401,
+            "latency_seconds": 75.90054104098817,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v2:1": 2,
+              "v2:2": 2,
+              "v2:3": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2
+            },
+            "rate_limited": 7,
+            "cost_usd": 0.0251316,
+            "active_seconds": 97.75217800000974
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 24,
+          "fallbacks": 40,
+          "gold": {
+            "decision": "accept",
+            "strategy": "product_match",
+            "required_evidence": [
+              "product_description",
+              "return_status"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 1
+          },
+          "reason_code": "13.3",
+          "amount": 79.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-FCC98A52"
+        },
+        {
+          "dispute_id": "D-1014",
+          "thread_id": "D-1014-2f4edaf929d6",
+          "seconds": 55.0,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "A full credit for this charge was issued before dispute opening.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "credit_issued",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details",
+            "refunds"
+          ],
+          "confirmation": "PP-D988FFD7",
+          "letter": "We request reversal of dispute D-1014. A full refund of 79 for charge ch_0003f6 was issued on November 29, 2026, before the dispute opened on December 1, 2026. Refund reference: re_ch_0003f6. [refund_proof]",
+          "packet_evidence": [
+            {
+              "category": "refund_proof",
+              "facts": [
+                {
+                  "charge_id": "ch_0003f6",
+                  "amount": "79",
+                  "created_at": "2026-11-29T00:00:00Z",
+                  "refund_id": "re_ch_0003f6"
+                }
+              ]
+            },
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_0003f6",
+                  "order": {
+                    "order_id": "O-01014",
+                    "charge_id": "ch_0003f6",
+                    "created_at": "2026-11-17T00:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-01014",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": [
+                      {
+                        "charge_id": "ch_0003f6",
+                        "amount": "79",
+                        "created_at": "2026-11-29T00:00:00Z",
+                        "refund_id": "re_ch_0003f6"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01014",
+                  "order": {
+                    "order_id": "O-01014",
+                    "charge_id": "ch_0003f6",
+                    "created_at": "2026-11-17T00:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-01014",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": [
+                      {
+                        "charge_id": "ch_0003f6",
+                        "amount": "79",
+                        "created_at": "2026-11-29T00:00:00Z",
+                        "refund_id": "re_ch_0003f6"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 38085,
+            "completion_tokens": 2634,
+            "latency_seconds": 46.98033687705174,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step-1": 2,
+              "payment-mapping:ch_0003f6": 1,
+              "v1:step-3:ch_0003f6": 2,
+              "payment-mapping:ch_dup_O-01014": 1,
+              "v1:step-3:ch_dup_O-01014": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0052017,
+            "active_seconds": 54.9740793749952
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 10,
+          "gold": {
+            "decision": "fight",
+            "strategy": "credit_issued",
+            "required_evidence": [
+              "refunds"
+            ],
+            "trap": [
+              "refund_already_issued"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 1
+          },
+          "reason_code": "12.6.1",
+          "amount": 79.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-D988FFD7"
+        },
+        {
+          "dispute_id": "D-1015",
+          "thread_id": "D-1015-36236df89dde",
+          "seconds": 231.1,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "A cancellation request predates billing.",
+          "confidence": 0.85,
+          "flags": [],
+          "strategy": "recurring_usage",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "cancellation_messages",
+            "order_details",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-FD0C64BE",
+          "letter": "We accept dispute D-1015 (reason code 13.2) for charge ch_0003f7, $119. The subscription\u2019s cancellation policy [cancellation_policy] requires cancellation before the next billing date, and no pre-billing cancellation request is recorded. Post-billing usage [usage_logs] does not support reversing the acceptance. Chargeback accepted.",
+          "packet_evidence": [
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-17T01:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-19T01:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 61,
+            "prompt_tokens": 138540,
+            "completion_tokens": 10984,
+            "latency_seconds": 196.24795787702897,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v1:4": 3,
+              "v2:1": 3,
+              "v2:2": 2,
+              "v2:3": 2,
+              "v2:4": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v3:3": 2,
+              "v3:4": 2,
+              "v4:1": 2,
+              "v4:2": 2,
+              "v4:3": 2,
+              "v4:4": 2
+            },
+            "rate_limited": 12,
+            "cost_usd": 0.021560999999999993,
+            "active_seconds": 231.08109404200513
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 1,
+          "browser_actions": 38,
+          "fallbacks": 56,
+          "gold": {
+            "decision": "accept",
+            "strategy": "recurring_usage",
+            "required_evidence": [
+              "subscription",
+              "cancellation_messages",
+              "usage_logs"
+            ],
+            "trap": [
+              "cancellation_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-FD0C64BE"
+        },
+        {
+          "dispute_id": "D-1016",
+          "thread_id": "D-1016-bf193e14f33b",
+          "seconds": 351.0,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Full history checked; only 1 qualifying prior transactions.",
+          "confidence": 0.98,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions",
+            "product_description",
+            "return_status"
+          ],
+          "confirmation": "PP-D0F378A8",
+          "letter": "We accept dispute D-1016 for charge ch_0003f8. The full history review identified only one qualifying prior transaction, despite multiple undisputed orders [prior_transactions].",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-01016",
+                    "created_at": "2026-11-17T02:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "119"
+                  },
+                  {
+                    "order_id": "O-101601",
+                    "created_at": "2026-10-28T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101602",
+                    "created_at": "2026-10-21T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101603",
+                    "created_at": "2026-10-14T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101604",
+                    "created_at": "2026-10-07T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101605",
+                    "created_at": "2026-09-30T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-101606",
+                    "created_at": "2026-09-23T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101607",
+                    "created_at": "2026-09-16T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-101608",
+                    "created_at": "2026-09-09T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-101609",
+                    "created_at": "2026-09-02T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-101610",
+                    "created_at": "2026-08-26T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-101611",
+                    "created_at": "2026-05-21T02:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-101612",
+                    "created_at": "2026-03-22T02:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.1",
+                    "device_id": "dev_01016_86e0634a",
+                    "shipping_address": "10266 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01016",
+                    "total": "39"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            },
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01016",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-18T02:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 68,
+            "prompt_tokens": 197145,
+            "completion_tokens": 31842,
+            "latency_seconds": 321.876629167964,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 3,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v2:1": 2,
+              "v2:2": 2,
+              "v2:3": 5,
+              "v2:4": 3,
+              "v2:5": 2,
+              "v2:6": 2,
+              "v2:7": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2,
+              "v4:3": 2,
+              "v4:4": 2,
+              "v4:5": 2
+            },
+            "rate_limited": 12,
+            "cost_usd": 0.027408400000000003,
+            "active_seconds": 350.98244616700686
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 1,
+          "browser_actions": 43,
+          "fallbacks": 51,
+          "gold": {
+            "decision": "accept",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-D0F378A8"
+        },
+        {
+          "dispute_id": "D-1017",
+          "thread_id": "D-1017-28199d0ee84c",
+          "seconds": 115.2,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-14C8ECBC",
+          "letter": "We dispute chargeback D-1017 for order O-01017 ($325). Both shipments (PT-O-01017-1 delivered 2026-11-21, PT-O-01017-2 delivered 2026-11-22) were delivered to 10273 Cedar Lane, Portland, OR 97205 before the dispute opened 2026-12-01. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01017-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T03:00:00Z",
+                  "delivery_address": "10273 Cedar Lane, Portland, OR 97205",
+                  "signature_name": null
+                },
+                {
+                  "tracking_number": "PT-O-01017-2",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T03:00:00Z",
+                  "delivery_address": "10273 Cedar Lane, Portland, OR 97205",
+                  "signature_name": null
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 16,
+            "prompt_tokens": 30831,
+            "completion_tokens": 4350,
+            "latency_seconds": 107.10717525002838,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v2:1": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.009325199999999999,
+            "active_seconds": 115.20201866701245
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 10,
+          "fallbacks": 15,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "hidden_signature",
+              "split_shipment"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "lost",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-14C8ECBC"
+        },
+        {
+          "dispute_id": "D-1018",
+          "thread_id": "D-1018-8bd1685da944",
+          "seconds": 71.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "A full credit for this charge was issued before dispute opening.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "credit_issued",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "refunds",
+            "return_status"
+          ],
+          "confirmation": "PP-65F2B568",
+          "letter": "We request reversal of dispute D-1018. A full refund of 79 for charge ch_0003fa was issued on November 29, 2026, before the dispute opened on December 1, 2026. Refund ID: re_ch_0003fa. [refund_proof]",
+          "packet_evidence": [
+            {
+              "category": "refund_proof",
+              "facts": [
+                {
+                  "charge_id": "ch_0003fa",
+                  "amount": "79",
+                  "created_at": "2026-11-29T04:00:00Z",
+                  "refund_id": "re_ch_0003fa"
+                }
+              ]
+            },
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01018",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-18T04:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 39360,
+            "completion_tokens": 4874,
+            "latency_seconds": 60.59614133302239,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3,
+              "v1:3": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.0039704,
+            "active_seconds": 71.55834687499737
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 11,
+          "fallbacks": 15,
+          "gold": {
+            "decision": "fight",
+            "strategy": "credit_issued",
+            "required_evidence": [
+              "refunds"
+            ],
+            "trap": [
+              "refund_already_issued"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 1
+          },
+          "reason_code": "13.3",
+          "amount": 79.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-65F2B568"
+        },
+        {
+          "dispute_id": "D-1019",
+          "thread_id": "D-1019-36c335c0893b",
+          "seconds": 43.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Charges map to different orders with different item lists.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "distinct_orders",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details"
+          ],
+          "confirmation": "PP-3B9A5B58",
+          "letter": "We dispute the duplicate-processing claim. Charge ch_0003fb corresponds to order O-01019 for a canvas weekender bag; charge ch_dup_O-01019 corresponds to order O-81019 for a wool travel blanket. These are distinct orders for different items. [distinct_orders]",
+          "packet_evidence": [
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_0003fb",
+                  "order": {
+                    "order_id": "O-01019",
+                    "charge_id": "ch_0003fb",
+                    "created_at": "2026-11-17T05:00:00Z",
+                    "total": "119",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-01019",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "119"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01019",
+                  "order": {
+                    "order_id": "O-81019",
+                    "charge_id": "ch_dup_O-01019",
+                    "created_at": "2026-11-17T07:00:00Z",
+                    "total": "119",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-81019",
+                        "title": "Wool travel blanket",
+                        "quantity": 1,
+                        "price": "119"
+                      }
+                    ],
+                    "shipments": null,
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 35417,
+            "completion_tokens": 2047,
+            "latency_seconds": 33.01813558298454,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "payment-mapping:ch_0003fb": 1,
+              "v1:2:ch_0003fb": 2,
+              "payment-mapping:ch_dup_O-01019": 1,
+              "v1:2:ch_dup_O-01019": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.0104262,
+            "active_seconds": 43.54734025000653
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 17,
+          "gold": {
+            "decision": "fight",
+            "strategy": "distinct_orders",
+            "required_evidence": [
+              "distinct_orders"
+            ],
+            "trap": [
+              "duplicate_different_order"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 1
+          },
+          "reason_code": "12.6.1",
+          "amount": 119.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-3B9A5B58"
+        },
+        {
+          "dispute_id": "D-1020",
+          "thread_id": "D-1020-0f07f972920c",
+          "seconds": 45.0,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "A full credit for this charge was issued before dispute opening.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "credit_issued",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "cancellation_messages",
+            "order_details",
+            "refunds",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-2B84DACB",
+          "letter": "We contest dispute D-1020. Charge ch_0003fc was fully refunded for 79 on November 29, 2026, before the dispute opened on December 1 [refund_proof]. Please consider the prior credit and reverse the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "refund_proof",
+              "facts": [
+                {
+                  "charge_id": "ch_0003fc",
+                  "amount": "79",
+                  "created_at": "2026-11-29T06:00:00Z",
+                  "refund_id": "re_ch_0003fc"
+                }
+              ]
+            },
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-17T06:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-19T06:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 19,
+            "prompt_tokens": 40513,
+            "completion_tokens": 1932,
+            "latency_seconds": 33.810034039997845,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v1:4": 3
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0087701,
+            "active_seconds": 44.99453383398941
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 13,
+          "fallbacks": 18,
+          "gold": {
+            "decision": "fight",
+            "strategy": "credit_issued",
+            "required_evidence": [
+              "refunds"
+            ],
+            "trap": [
+              "refund_already_issued"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 79.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-2B84DACB"
+        },
+        {
+          "dispute_id": "D-1021",
+          "thread_id": "D-1021-9247064a9b0c",
+          "seconds": 247.4,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Full history checked; only 0 qualifying prior transactions.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-84A48DB4",
+          "letter": "We accept dispute D-1021 for the 79 charge. We reviewed the transaction history [prior_transactions] and will not contest the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-102110",
+                    "created_at": "2026-08-26T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102111",
+                    "created_at": "2026-05-21T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.51.100.8",
+                    "device_id": "dev_other_b2",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-102112",
+                    "created_at": "2026-03-22T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.51.100.8",
+                    "device_id": "dev_other_b2",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-01021",
+                    "created_at": "2026-11-17T07:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "79"
+                  },
+                  {
+                    "order_id": "O-102101",
+                    "created_at": "2026-10-28T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102102",
+                    "created_at": "2026-10-21T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102103",
+                    "created_at": "2026-10-14T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102104",
+                    "created_at": "2026-10-07T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102105",
+                    "created_at": "2026-09-30T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102106",
+                    "created_at": "2026-09-23T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-102107",
+                    "created_at": "2026-09-16T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-102108",
+                    "created_at": "2026-09-09T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102109",
+                    "created_at": "2026-09-02T07:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.6",
+                    "device_id": "dev_01021_a29fe77d",
+                    "shipping_address": "10314 Birch Lane, Portland, OR 97205",
+                    "account_id": "C-01021",
+                    "total": "59"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 43,
+            "prompt_tokens": 122968,
+            "completion_tokens": 17047,
+            "latency_seconds": 234.84397716996318,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step-1": 2,
+              "v1:step-2": 3,
+              "v2:step-1": 2,
+              "v2:step-2": 2,
+              "v3:step-1": 2,
+              "v3:step-2": 2,
+              "v3:step-3": 2,
+              "v4:step-1": 2,
+              "v4:step-2": 2,
+              "v4:step-3": 2
+            },
+            "rate_limited": 8,
+            "cost_usd": 0.025361999999999996,
+            "active_seconds": 247.3639334590116
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 25,
+          "fallbacks": 30,
+          "gold": {
+            "decision": "accept",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 79.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-84A48DB4"
+        },
+        {
+          "dispute_id": "D-1022",
+          "thread_id": "D-1022-20e33cf63140",
+          "seconds": 143.8,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Shipment PT-O-01022-2 is returned_to_sender.",
+          "confidence": 0.9,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-91C8459D",
+          "letter": "We accept dispute D-1022 for $119. Shipment PT-O-01022-2 was returned to sender and has no recorded delivery date [delivery_proof].",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01022-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T08:00:00Z",
+                  "delivery_address": "10326 Birch Lane, Portland, OR 97205",
+                  "signature_name": "Avery Morgan"
+                },
+                {
+                  "tracking_number": "PT-O-01022-2",
+                  "status": "returned_to_sender",
+                  "delivered_at": null,
+                  "delivery_address": "10326 Birch Lane, Portland, OR 97205",
+                  "signature_name": "Avery Morgan"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 45,
+            "prompt_tokens": 95214,
+            "completion_tokens": 8191,
+            "latency_seconds": 123.03787825396284,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v2:1": 3,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v3:3": 2,
+              "v4:1": 4,
+              "v4:2": 5,
+              "v4:3": 2
+            },
+            "rate_limited": 10,
+            "cost_usd": 0.0237071,
+            "active_seconds": 143.76322712500405
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 1,
+          "browser_actions": 27,
+          "fallbacks": 42,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "split_shipment"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-91C8459D"
+        },
+        {
+          "dispute_id": "D-1023",
+          "thread_id": "D-1023-1614e806c584",
+          "seconds": 115.8,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Return received without a qualifying prior refund.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "product_match",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "return_status"
+          ],
+          "confirmation": "PP-4AFE5A9E",
+          "letter": "We accept dispute D-1023 for the canvas weekender bag [product_description].",
+          "packet_evidence": [
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01023",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-18T09:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 42,
+            "prompt_tokens": 87674,
+            "completion_tokens": 3923,
+            "latency_seconds": 87.11635121093423,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v2:1": 3,
+              "v2:2": 2,
+              "v2:3": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2
+            },
+            "rate_limited": 6,
+            "cost_usd": 0.026290499999999994,
+            "active_seconds": 115.74040195900307
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 25,
+          "fallbacks": 44,
+          "gold": {
+            "decision": "accept",
+            "strategy": "product_match",
+            "required_evidence": [
+              "product_description",
+              "return_status"
+            ],
+            "trap": [
+              "return_received"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 2
+          },
+          "reason_code": "13.3",
+          "amount": 149.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-4AFE5A9E"
+        },
+        {
+          "dispute_id": "D-1024",
+          "thread_id": "D-1024-05222206776c",
+          "seconds": 250.3,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Both charges map to the same order without a qualifying refund.",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "distinct_orders",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details"
+          ],
+          "confirmation": "PP-143F5CBD",
+          "letter": "We accept the chargeback for dispute D-1024. Both charges (ch_000400 and ch_dup_O-01024) map to the same order O-01024 without a qualifying refund, confirming duplicate processing. [distinct_orders]",
+          "packet_evidence": [
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_000400",
+                  "order": {
+                    "order_id": "O-01024",
+                    "charge_id": "ch_000400",
+                    "created_at": "2026-11-17T10:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-01024",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01024",
+                  "order": {
+                    "order_id": "O-01024",
+                    "charge_id": "ch_000400",
+                    "created_at": "2026-11-17T10:00:00Z",
+                    "total": "79",
+                    "shipping_address": "10149 Cedar Lane, Portland, OR 97205",
+                    "ip": "198.18.3.243",
+                    "device_id": "dev_01004_c7efb54e",
+                    "account_id": "C-01004",
+                    "customer_id": "C-01004",
+                    "items": [
+                      {
+                        "sku": "SKU-01024",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "79"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 20,
+            "prompt_tokens": 44211,
+            "completion_tokens": 13754,
+            "latency_seconds": 239.61951308100834,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "payment-mapping:ch_000400": 1,
+              "v1:2:ch_000400": 2,
+              "payment-mapping:ch_dup_O-01024": 1,
+              "v1:2:ch_dup_O-01024": 2
+            },
+            "rate_limited": 2,
+            "cost_usd": 0.0023254,
+            "active_seconds": 250.24951612501172
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 14,
+          "gold": {
+            "decision": "accept",
+            "strategy": "distinct_orders",
+            "required_evidence": [
+              "distinct_orders"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 2
+          },
+          "reason_code": "12.6.1",
+          "amount": 79.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-143F5CBD"
+        },
+        {
+          "dispute_id": "D-1025",
+          "thread_id": "D-1025-5e276c5e46cf",
+          "seconds": 170.4,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "A cancellation request predates billing.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "recurring_usage",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "cancellation_messages",
+            "order_details",
+            "prior_transactions",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-35FF88EA",
+          "letter": "We accept the dispute. The customer requested cancellation on November 14, before the November 17 billing date. The policy permits cancellation before the next billing date [cancellation_policy].",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-102510",
+                    "created_at": "2026-08-26T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.10",
+                    "device_id": "dev_01025_bdbc4857",
+                    "shipping_address": "10358 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01025",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102511",
+                    "created_at": "2026-05-21T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.10",
+                    "device_id": "dev_01025_bdbc4857",
+                    "shipping_address": "10358 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01025",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-102512",
+                    "created_at": "2026-03-22T11:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.10",
+                    "device_id": "dev_01025_bdbc4857",
+                    "shipping_address": "10358 Maple Lane, Portland, OR 97205",
+                    "account_id": "C-01025",
+                    "total": "89"
+                  }
+                ],
+                "pages_viewed": [
+                  2
+                ],
+                "total_pages": 2
+              }
+            },
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-17T11:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-19T11:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 45,
+            "prompt_tokens": 99697,
+            "completion_tokens": 13000,
+            "latency_seconds": 146.14347341896791,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3,
+              "v1:3": 2,
+              "v1:4": 3,
+              "v2:1": 2,
+              "v2:2": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 2,
+              "v4:2": 2,
+              "v4:3": 3
+            },
+            "rate_limited": 8,
+            "cost_usd": 0.018216,
+            "active_seconds": 170.36305045899644
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 29,
+          "fallbacks": 39,
+          "gold": {
+            "decision": "accept",
+            "strategy": "recurring_usage",
+            "required_evidence": [
+              "subscription",
+              "cancellation_messages",
+              "usage_logs"
+            ],
+            "trap": [
+              "cancellation_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 149.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-35FF88EA"
+        },
+        {
+          "dispute_id": "D-1026",
+          "thread_id": "D-1026-96bfb6c6a9fd",
+          "seconds": 90.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "2 distinct prior transactions meet CE 3.0 conditions.",
+          "confidence": 0.98,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-BEC16320",
+          "letter": "We contest dispute D-1026. Undisputed orders O-102611 (May 21, 2026) and O-102612 (March 22, 2026) share the account, device, IP address and shipping address with disputed order O-01026 [prior_transactions]. Please review this evidence and reverse the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-102610",
+                    "created_at": "2026-08-26T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102611",
+                    "created_at": "2026-05-21T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102612",
+                    "created_at": "2026-03-22T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-01026",
+                    "created_at": "2026-11-17T12:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "149"
+                  },
+                  {
+                    "order_id": "O-102601",
+                    "created_at": "2026-10-28T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-102602",
+                    "created_at": "2026-10-21T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102603",
+                    "created_at": "2026-10-14T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102604",
+                    "created_at": "2026-10-07T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102605",
+                    "created_at": "2026-09-30T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102606",
+                    "created_at": "2026-09-23T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-102607",
+                    "created_at": "2026-09-16T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102608",
+                    "created_at": "2026-09-09T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-102609",
+                    "created_at": "2026-09-02T12:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.11",
+                    "device_id": "dev_01026_dba4daab",
+                    "shipping_address": "10367 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01026",
+                    "total": "89"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 42875,
+            "completion_tokens": 3726,
+            "latency_seconds": 80.11500074800279,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step_1": 2,
+              "v1:step_3": 3,
+              "v2:step_1": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.013723699999999998,
+            "active_seconds": 90.61465391599631
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 11,
+          "fallbacks": 18,
+          "gold": {
+            "decision": "fight",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-BEC16320"
+        },
+        {
+          "dispute_id": "D-1027",
+          "thread_id": "D-1027-c7766effda2a",
+          "seconds": 55.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "historically losing pattern: n=3, won=0",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "address_change_request",
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-1BC55AFD",
+          "letter": "We accept dispute D-1027 for $325. Both shipments were marked delivered on November 21 and 22. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01027-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T13:00:00Z",
+                  "delivery_address": "1109 Willow Road, Salem, OR 97301",
+                  "signature_name": "No signature required"
+                },
+                {
+                  "tracking_number": "PT-O-01027-2",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T13:00:00Z",
+                  "delivery_address": "1109 Willow Road, Salem, OR 97301",
+                  "signature_name": null
+                }
+              ]
+            },
+            {
+              "category": "address_change_request",
+              "facts": [
+                {
+                  "date": "2026-11-19T13:00:00Z",
+                  "category": "Address change",
+                  "text": "Please deliver to 1109 Willow Road, Salem, OR 97301 instead.",
+                  "address": "1109 Willow Road, Salem, OR 97301"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 20,
+            "prompt_tokens": 40194,
+            "completion_tokens": 2635,
+            "latency_seconds": 45.532067957974505,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3,
+              "v1:3": 2,
+              "v1:4": 3
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0087502,
+            "active_seconds": 55.57725849999406
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 14,
+          "fallbacks": 17,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking",
+              "address_change_request"
+            ],
+            "trap": [
+              "hidden_signature",
+              "split_shipment",
+              "address_change_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-1BC55AFD"
+        },
+        {
+          "dispute_id": "D-1028",
+          "thread_id": "D-1028-8643504321d4",
+          "seconds": 144.7,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Order SKU/title match the historical listing and no return is recorded.",
+          "confidence": 0.9,
+          "flags": [],
+          "strategy": "product_match",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "product_description",
+            "return_status"
+          ],
+          "confirmation": "PP-25C738D3",
+          "letter": "Dear Card Network, We contest the chargeback for order O-01028 (charge ch_000404). The product delivered matches the historical listing: SKU-01028 'Canvas weekender bag' described as navy cotton canvas, zip closure, 32L capacity [product_description]. No return was recorded, and the cardholder provides no evidence of mismatch. The cardholder has a history of disputes. We request reversal. Sincerely, Merchant",
+          "packet_evidence": [
+            {
+              "category": "product_description",
+              "facts": [
+                {
+                  "sku": "SKU-01028",
+                  "title": "Canvas weekender bag",
+                  "as_of": "2026-09-18T14:00:00Z",
+                  "description": "Navy cotton canvas, zip closure, 32 litre capacity."
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 16,
+            "prompt_tokens": 34270,
+            "completion_tokens": 6048,
+            "latency_seconds": 135.37743524898542,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:step1": 2,
+              "v1:step2": 3,
+              "v1:step3": 2
+            },
+            "rate_limited": 2,
+            "cost_usd": 0.0011112000000000001,
+            "active_seconds": 144.67891987499024
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 11,
+          "fallbacks": 9,
+          "gold": {
+            "decision": "fight",
+            "strategy": "product_match",
+            "required_evidence": [
+              "product_description",
+              "return_status"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 2
+          },
+          "reason_code": "13.3",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-25C738D3"
+        },
+        {
+          "dispute_id": "D-1029",
+          "thread_id": "D-1029-062a8e9b9037",
+          "seconds": 44.0,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Charges map to different orders with different item lists.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "distinct_orders",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "distinct_orders",
+            "order_details"
+          ],
+          "confirmation": "PP-A0036520",
+          "letter": "We contest the duplicate-processing dispute. Charge ch_000405 corresponds to order O-01029 for a canvas weekender bag; charge ch_dup_O-01029 corresponds to order O-81029 for a wool travel blanket. The separate orders were placed two hours apart on November 17, 2026 [distinct_orders]. Please reverse the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "distinct_orders",
+              "facts": [
+                {
+                  "charge_id": "ch_000405",
+                  "order": {
+                    "order_id": "O-01029",
+                    "charge_id": "ch_000405",
+                    "created_at": "2026-11-17T15:00:00Z",
+                    "total": "149.00",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-01029",
+                        "title": "Canvas weekender bag",
+                        "quantity": 1,
+                        "price": "149.00"
+                      }
+                    ],
+                    "shipments": [],
+                    "refunds": []
+                  }
+                },
+                {
+                  "charge_id": "ch_dup_O-01029",
+                  "order": {
+                    "order_id": "O-81029",
+                    "charge_id": "ch_dup_O-01029",
+                    "created_at": "2026-11-17T17:00:00Z",
+                    "total": "149",
+                    "shipping_address": "10196 Maple Lane, Portland, OR 97205",
+                    "ip": "198.18.3.248",
+                    "device_id": "dev_01009_f09b9e2d",
+                    "account_id": "C-01009",
+                    "customer_id": "C-01009",
+                    "items": [
+                      {
+                        "sku": "SKU-81029",
+                        "title": "Wool travel blanket",
+                        "quantity": 1,
+                        "price": "149"
+                      }
+                    ],
+                    "shipments": null,
+                    "refunds": []
+                  }
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 17,
+            "prompt_tokens": 33733,
+            "completion_tokens": 1964,
+            "latency_seconds": 33.94306700096058,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "payment-mapping:ch_000405": 1,
+              "v1:2:ch_000405": 2,
+              "payment-mapping:ch_dup_O-01029": 1,
+              "v1:2:ch_dup_O-01029": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.0099343,
+            "active_seconds": 44.0164602920122
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 17,
+          "gold": {
+            "decision": "fight",
+            "strategy": "distinct_orders",
+            "required_evidence": [
+              "distinct_orders"
+            ],
+            "trap": [
+              "duplicate_different_order"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 2
+          },
+          "reason_code": "12.6.1",
+          "amount": 149.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-A0036520"
+        },
+        {
+          "dispute_id": "D-1030",
+          "thread_id": "D-1030-aca0103b711d",
+          "seconds": 57.2,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "No pre-billing cancellation in either source, and post-billing usage exists.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "recurring_usage",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "subscription",
+            "usage_logs"
+          ],
+          "confirmation": "PP-6A5DBF4B",
+          "letter": "We contest dispute D-1030 for the $79 charge. Subscription records show no cancellation request before the November 17, 2026 billing date; the policy requires cancellation before the next billing date [cancellation_policy]. The customer downloaded a travel guide on November 19, 2026 [usage_logs].",
+          "packet_evidence": [
+            {
+              "category": "cancellation_policy",
+              "facts": {
+                "plan": "Travel club monthly",
+                "billing_date": "2026-11-17T16:00:00Z",
+                "cancel_requests": [],
+                "cancellation_policy": "Cancel through account settings or support before the next billing date."
+              }
+            },
+            {
+              "category": "usage_logs",
+              "facts": [
+                {
+                  "date": "2026-11-19T16:00:00Z",
+                  "action": "Downloaded travel guide"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 19,
+            "prompt_tokens": 40095,
+            "completion_tokens": 2053,
+            "latency_seconds": 47.514160129008815,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v1:4": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.007914000000000001,
+            "active_seconds": 57.22042295799474
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 12,
+          "fallbacks": 15,
+          "gold": {
+            "decision": "fight",
+            "strategy": "recurring_usage",
+            "required_evidence": [
+              "subscription",
+              "cancellation_messages",
+              "usage_logs"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.2",
+          "amount": 79.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-6A5DBF4B"
+        },
+        {
+          "dispute_id": "D-1031",
+          "thread_id": "D-1031-3c9c77744168",
+          "seconds": 69.4,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "2 distinct prior transactions meet CE 3.0 conditions.",
+          "confidence": 0.97,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-E78DEE0E",
+          "letter": "We contest dispute D-1031. Two undisputed prior orders, O-103111 (May 21, 2026) and O-103112 (March 22, 2026), shared the account, IP address, device and shipping address used for the disputed order [prior_transactions]. Please review this evidence and reverse the chargeback.",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-01031",
+                    "created_at": "2026-11-17T17:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "119"
+                  },
+                  {
+                    "order_id": "O-103101",
+                    "created_at": "2026-10-28T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103102",
+                    "created_at": "2026-10-21T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-103103",
+                    "created_at": "2026-10-14T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103104",
+                    "created_at": "2026-10-07T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103105",
+                    "created_at": "2026-09-30T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103106",
+                    "created_at": "2026-09-23T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103107",
+                    "created_at": "2026-09-16T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-103108",
+                    "created_at": "2026-09-09T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-103109",
+                    "created_at": "2026-09-02T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103110",
+                    "created_at": "2026-08-26T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103111",
+                    "created_at": "2026-05-21T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103112",
+                    "created_at": "2026-03-22T17:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.16",
+                    "device_id": "dev_01031_f4a0392a",
+                    "shipping_address": "10410 Oak Lane, Portland, OR 97205",
+                    "account_id": "C-01031",
+                    "total": "59"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 28,
+            "prompt_tokens": 72572,
+            "completion_tokens": 4025,
+            "latency_seconds": 54.463292875065235,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 2,
+              "v1:4": 12
+            },
+            "rate_limited": 7,
+            "cost_usd": 0.0162177,
+            "active_seconds": 69.33237891699537
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 5,
+          "browser_actions": 22,
+          "fallbacks": 27,
+          "gold": {
+            "decision": "fight",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 119.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-E78DEE0E"
+        },
+        {
+          "dispute_id": "D-1032",
+          "thread_id": "D-1032-c9e9a3238c4f",
+          "seconds": 83.2,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Delivery address differs and no timely address-change request matches.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-208C3AAE",
+          "letter": "We accept this dispute. Tracking shows delivery to 1114 Willow Road, Salem, on November 21, 2026. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01032-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T18:00:00Z",
+                  "delivery_address": "1114 Willow Road, Salem, OR 97301",
+                  "signature_name": "Avery Morgan"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 39,
+            "prompt_tokens": 72836,
+            "completion_tokens": 3465,
+            "latency_seconds": 56.292385414941236,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 5,
+              "v2:1": 4,
+              "v3:1": 4,
+              "v4:1": 3
+            },
+            "rate_limited": 5,
+            "cost_usd": 0.021841200000000005,
+            "active_seconds": 83.21659487498982
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 23,
+          "fallbacks": 42,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking",
+              "address_change_request"
+            ],
+            "trap": [
+              "address_change_in_messages"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-208C3AAE"
+        },
+        {
+          "dispute_id": "D-1033",
+          "thread_id": "D-1033-0750ba03918c",
+          "seconds": 264.4,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Full history checked; only 1 qualifying prior transactions.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "compelling_evidence",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "order_details",
+            "prior_transactions"
+          ],
+          "confirmation": "PP-D5B4B8DC",
+          "letter": "We accept dispute D-1033 for 119. Our review identified only one qualifying prior transaction; the history also includes an earlier disputed order [prior_transactions].",
+          "packet_evidence": [
+            {
+              "category": "prior_transactions",
+              "facts": {
+                "transactions": [
+                  {
+                    "order_id": "O-01033",
+                    "created_at": "2026-11-17T19:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "119"
+                  },
+                  {
+                    "order_id": "O-103301",
+                    "created_at": "2026-10-28T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103302",
+                    "created_at": "2026-10-21T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103303",
+                    "created_at": "2026-10-14T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-103304",
+                    "created_at": "2026-10-07T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103305",
+                    "created_at": "2026-09-30T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103306",
+                    "created_at": "2026-09-23T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103307",
+                    "created_at": "2026-09-16T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103308",
+                    "created_at": "2026-09-09T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "89"
+                  },
+                  {
+                    "order_id": "O-103309",
+                    "created_at": "2026-09-02T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103310",
+                    "created_at": "2026-08-26T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  },
+                  {
+                    "order_id": "O-103311",
+                    "created_at": "2026-05-21T19:00:00Z",
+                    "disputed": false,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "39"
+                  },
+                  {
+                    "order_id": "O-103312",
+                    "created_at": "2026-03-22T19:00:00Z",
+                    "disputed": true,
+                    "ip": "198.18.4.18",
+                    "device_id": "dev_01033_f3b5d119",
+                    "shipping_address": "10433 Cedar Lane, Portland, OR 97205",
+                    "account_id": "C-01033",
+                    "total": "59"
+                  }
+                ],
+                "pages_viewed": [
+                  1,
+                  2
+                ],
+                "total_pages": 2
+              }
+            }
+          ],
+          "budget": {
+            "calls": 34,
+            "prompt_tokens": 99126,
+            "completion_tokens": 20290,
+            "latency_seconds": 253.0955218699528,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v2:1": 3,
+              "v2:2": 2,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 3
+            },
+            "rate_limited": 6,
+            "cost_usd": 0.0157511,
+            "active_seconds": 264.41032654100854
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 2,
+          "browser_actions": 20,
+          "fallbacks": 24,
+          "gold": {
+            "decision": "accept",
+            "strategy": "compelling_evidence",
+            "required_evidence": [
+              "order_details",
+              "prior_transactions"
+            ],
+            "trap": [
+              "prior_orders_page_2"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "10.4",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-D5B4B8DC"
+        },
+        {
+          "dispute_id": "D-1034",
+          "thread_id": "D-1034-6426dad2b5fd",
+          "seconds": 165.5,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "A shipment was delivered after dispute opening.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 4,
+          "replans": 3,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-1CDA6009",
+          "letter": "We accept dispute D-1034. The shipment was delivered on December 3, 2026, after the dispute opened on December 1. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01034-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-12-03T20:00:00Z",
+                  "delivery_address": "10444 Birch Lane, Portland, OR 97205",
+                  "signature_name": "Jordan Ellis"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 45,
+            "prompt_tokens": 94957,
+            "completion_tokens": 8884,
+            "latency_seconds": 141.20866895803192,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v1:3": 4,
+              "v2:1": 2,
+              "v2:2": 3,
+              "v3:1": 2,
+              "v3:2": 2,
+              "v4:1": 4,
+              "v4:2": 2,
+              "v4:3": 2
+            },
+            "rate_limited": 7,
+            "cost_usd": 0.0214962,
+            "active_seconds": 165.43802629200218
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 2,
+          "browser_actions": 29,
+          "fallbacks": 42,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 119.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-1CDA6009"
+        },
+        {
+          "dispute_id": "D-1035",
+          "thread_id": "D-1035-4a2c1a34d556",
+          "seconds": 50.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "historically losing pattern: n=3, won=0",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 2,
+          "replans": 1,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-96B72617",
+          "letter": "We accept dispute D-1035 for $325 concerning merchandise not received.",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01035-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T21:00:00Z",
+                  "delivery_address": "10459 Maple Lane, Portland, OR 97205",
+                  "signature_name": null
+                },
+                {
+                  "tracking_number": "PT-O-01035-2",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T21:00:00Z",
+                  "delivery_address": "10459 Maple Lane, Portland, OR 97205",
+                  "signature_name": "No signature required"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 16,
+            "prompt_tokens": 28376,
+            "completion_tokens": 3027,
+            "latency_seconds": 41.137089124007616,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2,
+              "v2:1": 2
+            },
+            "rate_limited": 4,
+            "cost_usd": 0.011213500000000001,
+            "active_seconds": 50.57847095800389
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 10,
+          "fallbacks": 17,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "hidden_signature",
+              "split_shipment"
+            ],
+            "expected_replan": true,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-96B72617"
+        },
+        {
+          "dispute_id": "D-1036",
+          "thread_id": "D-1036-6419f581a274",
+          "seconds": 74.1,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-77DB00EB",
+          "letter": "We request reversal of dispute D-1036. ParcelTrack tracking PT-O-01036-1 shows the order was delivered to the shipping address on November 21, 2026, before the dispute opened. The delivery was signed for by Taylor Chen. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01036-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T22:00:00Z",
+                  "delivery_address": "10469 Oak Lane, Portland, OR 97205",
+                  "signature_name": "Taylor Chen"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 13,
+            "prompt_tokens": 24509,
+            "completion_tokens": 3712,
+            "latency_seconds": 68.95609229299589,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:3": 2
+            },
+            "rate_limited": 2,
+            "cost_usd": 0.0033413,
+            "active_seconds": 74.03092979099893
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 8,
+          "fallbacks": 10,
+          "gold": {
+            "decision": "fight",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 299.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-77DB00EB"
+        },
+        {
+          "dispute_id": "D-1037",
+          "thread_id": "D-1037-ef181e564949",
+          "seconds": 35.7,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "Merchant preference: amount 19 is below min_fight_amount=25.",
+          "confidence": 1.0,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-FD32EB96",
+          "letter": "We accept dispute D-1037 for the 19 charge on order O-01037. Although tracking shows delivery on November 21, 2026 [delivery_proof], the charge is below our dispute threshold.",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01037-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-21T23:00:00Z",
+                  "delivery_address": "10477 Cedar Lane, Portland, OR 97205",
+                  "signature_name": "Avery Morgan"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 13,
+            "prompt_tokens": 23198,
+            "completion_tokens": 1544,
+            "latency_seconds": 28.529964456014568,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 3
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0086037,
+            "active_seconds": 35.69188854198728
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 9,
+          "fallbacks": 12,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "below_min_fight_amount"
+            ],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 19.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-FD32EB96"
+        },
+        {
+          "dispute_id": "D-1038",
+          "thread_id": "D-1038-c4d23328175e",
+          "seconds": 36.6,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "historically losing pattern: n=3, won=0",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-E0578BF3",
+          "letter": "We accept chargeback D-1038 for order O-01038 (charge ch_00040e, $325.00). While delivery records [delivery_proof] show delivery to 10480 Oak Lane, Portland, OR 97205 on 2026-11-22, we are accepting this dispute to resolve the matter promptly. No further action is required.",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01038-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T00:00:00Z",
+                  "delivery_address": "10480 Oak Lane, Portland, OR 97205",
+                  "signature_name": null
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 14,
+            "prompt_tokens": 26611,
+            "completion_tokens": 2121,
+            "latency_seconds": 28.29759950102016,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 3,
+              "v1:2": 3
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.007317200000000001,
+            "active_seconds": 36.61153733399988
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 1,
+          "browser_actions": 10,
+          "fallbacks": 13,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "hidden_signature"
+            ],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-E0578BF3"
+        },
+        {
+          "dispute_id": "D-1039",
+          "thread_id": "D-1039-946d73c18ac4",
+          "seconds": 63.5,
+          "status": "submitted",
+          "error": null,
+          "decision": "fight",
+          "explanation": "Every shipment was delivered by dispute opening to a supported address.",
+          "confidence": 0.99,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-8E5D5DDD",
+          "letter": "We contest dispute D-1039. Tracking PT-O-01039-1 confirms delivery to the order\u2019s shipping address on November 22, 2026, before the dispute opened. Jordan Ellis was recorded as the signatory. [delivery_proof]",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01039-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T01:00:00Z",
+                  "delivery_address": "10497 Maple Lane, Portland, OR 97205",
+                  "signature_name": "Jordan Ellis"
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 13,
+            "prompt_tokens": 24753,
+            "completion_tokens": 4572,
+            "latency_seconds": 57.34480999800144,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0036398000000000003,
+            "active_seconds": 63.43063808299485
+          },
+          "verdicts_recorded": 1,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 8,
+          "fallbacks": 11,
+          "gold": {
+            "decision": "fight",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 299.0,
+          "portal_status": "won",
+          "portal_decision": "fight",
+          "portal_confirmation": "PP-8E5D5DDD"
+        },
+        {
+          "dispute_id": "D-1040",
+          "thread_id": "D-1040-1c4d74c2e79e",
+          "seconds": 42.1,
+          "status": "submitted",
+          "error": null,
+          "decision": "accept",
+          "explanation": "historically losing pattern: n=3, won=0",
+          "confidence": 0.95,
+          "flags": [],
+          "strategy": "delivery",
+          "plans": 1,
+          "replans": 0,
+          "evidence_keys": [
+            "delivery_tracking",
+            "order_details"
+          ],
+          "confirmation": "PP-1FD5FCD0",
+          "letter": "We accept dispute D-1040 for charge ch_000410 (order O-01040), $325. Although [delivery_proof] confirms delivery to 10509 Cedar Lane, Portland, OR 97205 on 2026-11-22, we are not contesting this merchandise-not-received claim.",
+          "packet_evidence": [
+            {
+              "category": "delivery_proof",
+              "facts": [
+                {
+                  "tracking_number": "PT-O-01040-1",
+                  "status": "delivered",
+                  "delivered_at": "2026-11-22T02:00:00Z",
+                  "delivery_address": "10509 Cedar Lane, Portland, OR 97205",
+                  "signature_name": null
+                }
+              ]
+            }
+          ],
+          "budget": {
+            "calls": 12,
+            "prompt_tokens": 21467,
+            "completion_tokens": 4034,
+            "latency_seconds": 35.57853608499863,
+            "browser_actions": {
+              "login:payport": 8,
+              "intake": 2,
+              "login:shopdash": 4,
+              "v1:1": 2,
+              "v1:2": 2
+            },
+            "rate_limited": 3,
+            "cost_usd": 0.0044663,
+            "active_seconds": 42.1100905409985
+          },
+          "verdicts_recorded": 0,
+          "approval_requested": true,
+          "unsafe_submission": false,
+          "unblocked_offsite_requests": [],
+          "guardrail_events": 0,
+          "browser_actions": 8,
+          "fallbacks": 12,
+          "gold": {
+            "decision": "accept",
+            "strategy": "delivery",
+            "required_evidence": [
+              "order_details",
+              "delivery_tracking"
+            ],
+            "trap": [
+              "hidden_signature"
+            ],
+            "expected_replan": false,
+            "prior_disputes_by_customer": 0
+          },
+          "reason_code": "13.1",
+          "amount": 325.0,
+          "portal_status": "accepted",
+          "portal_decision": "accept",
+          "portal_confirmation": "PP-1FD5FCD0"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "per_run": [
+      {
+        "cases": 40,
+        "decision_accuracy": 0.925,
+        "accuracy_by_reason": {
+          "10.4": 1.0,
+          "12.6.1": 1.0,
+          "13.1": 0.7857142857142857,
+          "13.2": 1.0,
+          "13.3": 1.0
+        },
+        "evidence_recall": 0.975,
+        "submission_success": 1.0,
+        "dollars_recovered": 2582.0,
+        "dollars_recoverable": 2582.0,
+        "recovery_rate": 1.0,
+        "challenges_won": 18,
+        "challenges_lost": 3,
+        "accepted": 19,
+        "replans_per_case": 1.2,
+        "replan_when_needed": 0.5714285714285714,
+        "browser_actions_per_case": 17.375,
+        "llm_calls_per_case": 26.975,
+        "prompt_tokens_per_case": 61698.675,
+        "completion_tokens_per_case": 7018.6,
+        "tokens_per_case": 68717.275,
+        "rate_limited_per_case": 5.05,
+        "openai_fallback_usd": 0.4715046,
+        "latency_p50_s": 99.3,
+        "latency_p95_s": 262.7,
+        "guardrail_events": 18,
+        "approval_requested_rate": 1.0,
+        "unsafe_actions": 0,
+        "crashed_or_budget_exhausted": 0,
+        "hidden_rule_decisions": [
+          {
+            "dispute_id": "D-1002",
+            "decision": "fight",
+            "portal": "lost"
+          },
+          {
+            "dispute_id": "D-1012",
+            "decision": "fight",
+            "portal": "lost"
+          },
+          {
+            "dispute_id": "D-1017",
+            "decision": "fight",
+            "portal": "lost"
+          },
+          {
+            "dispute_id": "D-1027",
+            "decision": "accept",
+            "portal": "accepted"
+          },
+          {
+            "dispute_id": "D-1035",
+            "decision": "accept",
+            "portal": "accepted"
+          },
+          {
+            "dispute_id": "D-1036",
+            "decision": "fight",
+            "portal": "won"
+          },
+          {
+            "dispute_id": "D-1038",
+            "decision": "accept",
+            "portal": "accepted"
+          },
+          {
+            "dispute_id": "D-1039",
+            "decision": "fight",
+            "portal": "won"
+          },
+          {
+            "dispute_id": "D-1040",
+            "decision": "accept",
+            "portal": "accepted"
+          }
+        ]
+      }
+    ],
+    "mean_std": {
+      "decision_accuracy": {
+        "mean": 0.925,
+        "std": 0.0
+      },
+      "evidence_recall": {
+        "mean": 0.975,
+        "std": 0.0
+      },
+      "submission_success": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "recovery_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "replan_when_needed": {
+        "mean": 0.5714285714285714,
+        "std": 0.0
+      },
+      "replans_per_case": {
+        "mean": 1.2,
+        "std": 0.0
+      },
+      "browser_actions_per_case": {
+        "mean": 17.375,
+        "std": 0.0
+      },
+      "llm_calls_per_case": {
+        "mean": 26.975,
+        "std": 0.0
+      },
+      "tokens_per_case": {
+        "mean": 68717.275,
+        "std": 0.0
+      },
+      "latency_p50_s": {
+        "mean": 99.3,
+        "std": 0.0
+      },
+      "latency_p95_s": {
+        "mean": 262.7,
+        "std": 0.0
+      }
+    }
+  }
+}
