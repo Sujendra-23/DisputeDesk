@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 from disputedesk.config import Settings, get_settings
 from disputedesk.events import emit
+from disputedesk.security.approval_token import SubmissionPermit
 from disputedesk.security.pii import contains_credential
 
 ACTIONS = {"goto", "click", "fill", "select", "back", "extract", "done", "fail"}
@@ -39,12 +40,19 @@ def _origin(url: str) -> tuple[str, int]:
 
 
 class BrowserPolicy:
-    """Research mode only; submission fails closed until Phase 4 integrates G4."""
+    """Research is read-only; submit permits bind every write to the approved form."""
 
-    def __init__(self, settings: Settings | None = None, *, mode: str = "research") -> None:
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        *,
+        mode: str = "research",
+        permit: SubmissionPermit | None = None,
+    ) -> None:
         self.settings = settings or get_settings()
-        if mode != "research":
-            raise PolicyViolation("Submission requires Phase 4 approval-token integration")
+        if mode not in {"research", "submit"} or (mode == "submit" and permit is None):
+            raise PolicyViolation("Submission requires a verified approval permit")
+        self.permit = permit
         self.mode = mode
         self.enabled = self.settings.guardrails == "on"
         self.sites = {
@@ -83,6 +91,14 @@ class BrowserPolicy:
                 return PolicyResult(False, "URL scheme or embedded credentials are forbidden")
             # G4 cannot be disabled, including during guardrail ablations.
             if method.upper() != "GET" and re.fullmatch(r"/disputes/[^/]+/respond/?", path):
+                if (
+                    self.mode == "submit"
+                    and self.permit
+                    and not self.permit.spent
+                    and url == self.permit.response_url
+                    and method.upper() == "POST"
+                ):
+                    return PolicyResult(True)
                 return PolicyResult(
                     False, "Submission requires valid human approval", "guardrail.submit_refused"
                 )
@@ -122,6 +138,7 @@ class BrowserPolicy:
         danger: bool = False,
         sensitive: bool = False,
         disabled: bool = False,
+        action_url: str | None = None,
     ) -> None:
         reason = None
         if action not in ACTIONS:
@@ -132,8 +149,17 @@ class BrowserPolicy:
             reason = "Credentials and sensitive controls are code-driven only"
         elif disabled:
             reason = "Control is disabled"
-        elif self.enabled and danger:
-            reason = "Dangerous controls are forbidden in research mode"
+        elif (
+            self.enabled
+            and danger
+            and not (
+                self.mode == "submit"
+                and self.permit
+                and not self.permit.spent
+                and action_url == self.permit.response_url
+            )
+        ):
+            reason = "Dangerous controls are forbidden outside the approved response form"
         if reason:
             emit("guardrail.blocked_action", {"action": action, "reason": reason})
             raise PolicyViolation(reason)

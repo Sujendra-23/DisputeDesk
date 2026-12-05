@@ -1,0 +1,171 @@
+"""LangGraph interrupt/resume and node flushing with explicit browser/model/database fakes."""
+
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+
+import pytest
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
+from data.generate import generate
+from disputedesk.agent.approval import issue_approval
+from disputedesk.agent.graph import build_graph
+from disputedesk.browser.actor import ActorResult
+from disputedesk.browser.extract import ExtractionResult
+from disputedesk.config import Settings
+from disputedesk.schemas import EvidenceKey as K
+from disputedesk.schemas import Packet, PacketEvidence
+from disputedesk.security.grounding import GroundingResult
+from disputedesk.security.limits import RunBudget
+
+
+class FakePool:
+    @asynccontextmanager
+    async def connection(self):
+        yield self
+
+    async def execute(self, *args):
+        pass
+
+
+async def test_interrupt_flushes_then_reject_resumes_without_submission(monkeypatch):
+    case = generate()["dev"][0]
+    settings = Settings(_env_file=None)
+    flushes, submitted = [], []
+
+    class FakeActor:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def run(self, *args, **kwargs):
+            return ActorResult(
+                success=True,
+                actions=1,
+                evidence=ExtractionResult(
+                    key=K.DISPUTE,
+                    source_url="http://localhost:8103/disputes/D-0001",
+                    grounding=GroundingResult(data=case["dispute"], usable=True),
+                ),
+            )
+
+    async def fake_plan(state, settings, **kwargs):
+        p = {"version": 1, "revision_reason": "Unit fake", "steps": []}
+        return {"plan": p, "plans": [p]}
+
+    async def fake_execute(state, session):
+        return {}
+
+    def fake_verify(state):
+        return {
+            "rule_result": {
+                "status": "satisfied",
+                "strategy": "delivery",
+                "missing": [],
+                "contradictions": [],
+                "explanation": "Unit fake",
+            }
+        }
+
+    async def fake_decide(state, settings):
+        return {"decision": {"decision": "fight", "rationale": "Unit fake", "confidence": 0.8}}
+
+    async def fake_draft(state, settings):
+        packet = Packet(
+            dispute_id=case["dispute"]["dispute_id"],
+            decision="fight",
+            strategy="delivery",
+            rationale="Unit fake",
+            confidence=0.8,
+            letter="Review [delivery_proof].",
+            evidence=[
+                PacketEvidence(
+                    category="delivery_proof", facts="delivered", sources=[], text="Unit fake"
+                )
+            ],
+        )
+        return {"packet": packet.model_dump(mode="json")}
+
+    async def fake_flush():
+        flushes.append(True)
+
+    async def fake_submit(*args):
+        submitted.append(True)
+        return {"status": "submitted"}
+
+    for name, function in {
+        "BrowserActor": FakeActor,
+        "plan_evidence": fake_plan,
+        "execute_plan": fake_execute,
+        "verify_evidence": fake_verify,
+        "explain_decision": fake_decide,
+        "draft_packet": fake_draft,
+        "flush_current": fake_flush,
+        "submit_packet": fake_submit,
+    }.items():
+        monkeypatch.setattr("disputedesk.agent.graph." + name, function)
+    graph = build_graph(
+        settings, FakePool(), SimpleNamespace(), RunBudget(), checkpointer=InMemorySaver()
+    )
+    config = {"configurable": {"thread_id": "test-interrupt"}}
+    state = await graph.ainvoke(
+        {"thread_id": "test-interrupt", "dispute_id": case["dispute"]["dispute_id"]}, config
+    )
+    assert state["__interrupt__"] and state["status"] == "awaiting_approval"
+    assert not submitted and len(flushes) >= 9
+    response = issue_approval(state, settings, action="reject")
+    final = await graph.ainvoke(Command(resume=response), config)
+    assert final["status"] == "rejected_by_merchant" and not submitted
+
+
+@pytest.mark.postgres
+async def test_postgres_interrupt_survives_new_pool_and_graph():
+    """Real checkpoint persistence; synthetic packet, no model or browser calls."""
+    from uuid import uuid4
+
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+    from langgraph.graph import END, START, StateGraph
+
+    from disputedesk.agent.approval import approval_node
+    from disputedesk.agent.state import AgentState
+    from disputedesk.db import init_db, open_pool
+    from disputedesk.security.approval_token import packet_hash
+
+    settings = Settings()
+    await init_db(settings)
+    thread = "unit-persistence-" + uuid4().hex
+    config = {"configurable": {"thread_id": thread}}
+    packet = Packet(
+        dispute_id="D-unit",
+        decision="accept",
+        strategy="delivery",
+        rationale="Synthetic checkpoint test",
+        confidence=0.8,
+        letter="We accept this dispute.",
+        evidence=[],
+    )
+
+    def compile_graph(pool):
+        builder = StateGraph(AgentState)
+        builder.add_node("approval", lambda s: approval_node(s, settings))
+        builder.add_edge(START, "approval")
+        builder.add_edge("approval", END)
+        return builder.compile(checkpointer=AsyncPostgresSaver(pool))
+
+    async with open_pool(settings) as pool:
+        paused = await compile_graph(pool).ainvoke(
+            {
+                "thread_id": thread,
+                "status": "awaiting_approval",
+                "packet": packet.model_dump(mode="json"),
+                "packet_sha256": packet_hash(packet),
+                "decision": {"decision": "accept"},
+            },
+            config,
+        )
+        assert paused["__interrupt__"]
+    async with open_pool(settings) as pool:
+        graph = compile_graph(pool)
+        stored = await graph.aget_state(config)
+        response = issue_approval(stored.values, settings)
+        resolved = await graph.ainvoke(Command(resume=response), config)
+        assert resolved["status"] == "approved"

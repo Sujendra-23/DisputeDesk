@@ -559,3 +559,48 @@ async def test_three_identical_failed_actions_stop_with_no_progress(sites, monke
             "Read order", site="shopdash", extract_key=key, page=session.page
         )
         assert not result.success and result.reason == "no progress" and result.actions == 3
+
+
+async def test_approved_letter_chunks_still_enforce_each_fill_limit(sites):
+    from test_approval_token import FakePool
+
+    from disputedesk.schemas import Packet
+    from disputedesk.security.approval_token import packet_hash, sign_token, verified_permit
+
+    case = generate()["dev"][0]
+    letter = ("Verified. " * 50) * 3  # Three identical 500-character approved chunks.
+    packet = Packet(
+        dispute_id=case["dispute"]["dispute_id"],
+        decision="accept",
+        strategy="delivery",
+        rationale="Synthetic unit packet",
+        confidence=0.8,
+        letter=letter,
+        evidence=[],
+    )
+    token = sign_token(
+        sites.settings.approval_secret.get_secret_value(),
+        "unit-chunks",
+        packet_hash(packet),
+        packet.decision,
+    )
+    permit = await verified_permit(sites.settings, FakePool(), "unit-chunks", packet, token)
+    async with BrowserSession(
+        sites.settings, screenshot_root=sites.root / "shots", mode="submit", permit=permit
+    ) as session:
+        await session.goto(sites.settings.payport_url + "/disputes/" + packet.dispute_id)
+        snapshot = await snapshot_page(session.page, session.policy)
+        field = next(e for e in snapshot.elements if e.name == "letter")
+        actor = BrowserActor(session)
+        with pytest.raises(PolicyViolation, match="500"):
+            await actor.execute(BrowserAction(action="fill", id=field.id, text=letter), snapshot)
+        for offset in range(0, len(letter), 500):
+            await actor.execute(
+                BrowserAction(action="fill", id=field.id, text=letter[offset : offset + 500]),
+                snapshot,
+            )
+        assert await session.page.locator('textarea[name="letter"]').input_value() == letter
+        with pytest.raises(PolicyViolation, match="approved letter chunk"):
+            await actor.execute(
+                BrowserAction(action="fill", id=field.id, text="tampered"), snapshot
+            )

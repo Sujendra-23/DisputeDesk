@@ -16,6 +16,7 @@ from playwright.async_api import (
 
 from disputedesk.config import Settings, get_settings
 from disputedesk.events import emit
+from disputedesk.security.approval_token import ApprovalError, SubmissionPermit
 from disputedesk.security.browser_policy import BrowserPolicy, PolicyViolation
 from disputedesk.security.limits import RunBudget, current_budget, use_budget
 from disputedesk.security.pii import protect_credentials
@@ -31,9 +32,10 @@ class BrowserSession:
         thread_id: str | None = None,
         screenshot_root: Path = Path("screenshots"),
         mode: str = "research",
+        permit: SubmissionPermit | None = None,
     ) -> None:
         self.settings = settings or get_settings()
-        self.policy = BrowserPolicy(self.settings, mode=mode)
+        self.policy = BrowserPolicy(self.settings, mode=mode, permit=permit)
         self.thread_id = re.sub(r"[^A-Za-z0-9_-]", "_", thread_id or uuid4().hex)[:80]
         self.directory = screenshot_root / self.thread_id
         self._stack = ExitStack()
@@ -99,6 +101,16 @@ class BrowserSession:
         try:
             self.budget.check()
             self.policy.require_request(route.request.url, route.request.method)
+            if (
+                self.policy.permit
+                and route.request.method == "POST"
+                and route.request.url == self.policy.permit.response_url
+            ):
+                await self.policy.permit.authorize(route.request.url, route.request.post_data or "")
+        except ApprovalError as error:
+            emit("guardrail.submit_refused", {"reason": str(error)})
+            await route.abort("blockedbyclient")
+            return
         except (PolicyViolation, RuntimeError):
             await route.abort("blockedbyclient")
             return
@@ -164,6 +176,9 @@ class BrowserSession:
         self.directory.mkdir(parents=True, exist_ok=True)
         self._counter += 1
         path = self.directory / f"{self._counter:04d}.png"
+        while path.exists():
+            self._counter += 1
+            path = self.directory / f"{self._counter:04d}.png"
         masks = [target.locator('input[type="password"], input[name="username"]')]
         masks.extend(target.get_by_text(value, exact=False) for value in self.credentials if value)
         await target.screenshot(path=str(path), full_page=True, mask=masks, animations="disabled")

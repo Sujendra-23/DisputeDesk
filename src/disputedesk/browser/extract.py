@@ -113,6 +113,9 @@ async def extract_evidence(
             source_url=snapshot.url,
             grounding=GroundingResult(data=None, rejected=["model output invalid"]),
         )
+    if key == EvidenceKey.REFUNDS and output.evidence is None:
+        if "no refunds recorded" in view["text"].casefold():
+            output.evidence = []
     if key == EvidenceKey.ORDER_DETAILS and output.evidence is not None:
         text = view["text"].casefold()
         # Convert unknown to known-empty only when the visible source explicitly says so.
@@ -149,3 +152,39 @@ async def extract_evidence(
     return ExtractionResult(
         key=key, source_url=snapshot.url, screenshot=screenshot, grounding=grounded
     )
+
+
+class PaymentReference(BaseModel):
+    charge_id: str
+    order_id: str
+
+
+async def extract_payment_reference(session: BrowserSession, charge_id: str) -> GroundingResult:
+    """Ground a payment-to-order link separately from the linked order's facts."""
+    from urllib.parse import urlencode
+
+    session.budget.browser_action("payment-mapping:" + charge_id)
+    await session.goto(
+        session.policy.sites["shopdash"] + "/payments?" + urlencode({"charge_id": charge_id})
+    )
+    screenshot = await session.screenshot()
+    emit("browser.action", {"action": "goto", "url": session.page.url, "screenshot": screenshot})
+    snapshot = await snapshot_page(session.page, session.policy)
+    view = snapshot.view(session.policy)
+    schema = create_model("PaymentReferenceExtraction", evidence=(PaymentReference | None, ...))
+    try:
+        output = await asyncio.to_thread(
+            complete_json,
+            "fast",
+            "Extract the displayed charge_id and its linked order_id. Never guess a mapping.",
+            wrap_content(json.dumps(view), session.policy),
+            schema,
+            1500,
+        )
+    except (LLMOutputError, LLMRequestError):
+        emit("browser.action.refused", {"action": "extract", "reason": "model output invalid"})
+        return GroundingResult(data=None, rejected=["model output invalid"])
+    result = ground_model(output, view["text"], root_field="payment_reference")
+    if result.usable and result.data.get("charge_id") != charge_id:
+        return GroundingResult(data=None, rejected=["charge_id"])
+    return result

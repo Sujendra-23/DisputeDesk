@@ -228,3 +228,55 @@ class DecisionResult(FactModel):
     decision: Literal["fight", "accept"]
     explanation: str
     flags: list[str] = Field(default_factory=list)
+
+
+class PlanStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    goal: str
+    site: Literal["shopdash", "parceltrack", "payport"]
+    evidence_key: EvidenceKey
+    rationale: str
+
+
+class Plan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: int = Field(ge=1)
+    revision_reason: str
+    steps: list[PlanStep] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def unique_steps(self) -> Self:
+        if len({step.id for step in self.steps}) != len(self.steps):
+            raise ValueError("Plan step IDs must be unique")
+        return self
+
+
+class Rationale(BaseModel):
+    decision: Literal["fight", "accept"]
+    rationale: str
+    confidence: float = Field(ge=0, le=1)
+
+
+class PacketEvidence(BaseModel):
+    category: str
+    facts: dict | list | str
+    sources: list[EvidenceSource]
+    text: str = Field(max_length=500)
+
+
+class Packet(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dispute_id: str
+    decision: Literal["fight", "accept"]
+    strategy: str
+    rationale: str
+    confidence: float = Field(ge=0, le=1)
+    letter: str
+    evidence: list[PacketEvidence]
+
+
+class LetterDraft(BaseModel):
+    decision: Literal["fight", "accept"]
+    letter: str
+    categories: list[str]

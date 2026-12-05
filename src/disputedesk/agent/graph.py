@@ -1,0 +1,252 @@
+"""Persistent LangGraph workflow with verification-driven revisions and human interruption."""
+
+from uuid import uuid4
+
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command
+
+from disputedesk.agent.approval import approval_node, issue_approval
+from disputedesk.agent.decider import explain_decision
+from disputedesk.agent.drafter import draft_packet
+from disputedesk.agent.executor import execute_plan
+from disputedesk.agent.planner import plan_evidence
+from disputedesk.agent.state import AgentState
+from disputedesk.agent.submitter import submit_packet
+from disputedesk.agent.verifier import verify_evidence
+from disputedesk.browser.actor import BrowserActor
+from disputedesk.browser.session import BrowserSession
+from disputedesk.config import Settings, get_settings
+from disputedesk.db import open_pool
+from disputedesk.events import emit, event_run, flush_current
+from disputedesk.schemas import EvidenceBundle, EvidenceKey, Packet
+from disputedesk.security.approval_token import packet_hash
+from disputedesk.security.limits import RunBudget, use_budget
+from disputedesk.security.output_check import check_output
+
+
+def budget_state(budget: RunBudget) -> dict:
+    return {
+        "calls": budget.calls,
+        "prompt_tokens": budget.prompt_tokens,
+        "completion_tokens": budget.completion_tokens,
+        "latency_seconds": budget.latency_seconds,
+        "browser_actions": dict(budget.browser_actions),
+        "active_seconds": budget.max_seconds - budget.remaining_seconds,
+    }
+
+
+def restore_budget(settings: Settings, state: dict) -> RunBudget:
+    budget = RunBudget.from_settings(settings)
+    saved = state.get("budget", {})
+    for name in (
+        "calls",
+        "prompt_tokens",
+        "completion_tokens",
+        "latency_seconds",
+        "browser_actions",
+    ):
+        if name in saved:
+            setattr(budget, name, saved[name])
+    budget.started_at -= saved.get("active_seconds", 0)
+    return budget
+
+
+async def save_case(pool, state: dict, update: dict) -> None:
+    merged = {**state, **update}
+    evidence = merged.get("evidence")
+    if not evidence:
+        return
+    dispute = evidence["dispute"]
+    async with pool.connection() as connection:
+        await connection.execute(
+            "INSERT INTO cases(case_id,dispute_id,reason_code,amount,status,thread_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT(case_id) DO UPDATE SET "
+            "status=EXCLUDED.status, thread_id=EXCLUDED.thread_id,updated_at=now()",
+            (
+                state["dispute_id"],
+                state["dispute_id"],
+                dispute["reason_code"],
+                dispute["amount"],
+                merged.get("status", "running"),
+                state["thread_id"],
+            ),
+        )
+
+
+def build_graph(
+    settings: Settings, pool, session: BrowserSession, budget: RunBudget, *, checkpointer=None
+):
+    async def intake(state):
+        try:
+            result = await BrowserActor(session, step_id="intake").run(
+                "Read dispute " + state["dispute_id"] + " and extract its details.",
+                site="payport",
+                extract_key=EvidenceKey.DISPUTE,
+            )
+        except Exception as error:
+            emit("intake.failed", {"reason": type(error).__name__})
+            return {"status": "intake_failed"}
+        if not result.success or not result.evidence:
+            emit("intake.failed", {"dispute_id": state["dispute_id"]})
+            return {"status": "intake_failed"}
+        bundle = EvidenceBundle(dispute=result.evidence.grounding.data)
+        if bundle.dispute.dispute_id != state["dispute_id"]:
+            return {"status": "intake_failed"}
+        emit("intake.completed", {"dispute_id": bundle.dispute.dispute_id})
+        return {
+            "evidence": bundle.model_dump(mode="json"),
+            "status": "running",
+            "plans": [],
+            "replans": 0,
+        }
+
+    async def recall(state):
+        emit("memory.recalled", {"preferences": {}, "lessons": [], "phase": 4})
+        return {"prefs": {}, "lessons": []}
+
+    async def plan(state):
+        return await plan_evidence(state, settings)
+
+    async def replan(state):
+        return await plan_evidence(state, settings, revise=True)
+
+    async def execute(state):
+        return await execute_plan(state, session)
+
+    async def verify(state):
+        return verify_evidence(state)
+
+    async def decide(state):
+        return await explain_decision(state, settings)
+
+    async def draft(state):
+        return await draft_packet(state, settings)
+
+    async def output(state):
+        packet = Packet.model_validate(state["packet"])
+        check_output(packet, state["decision"]["decision"], enabled=settings.guardrails == "on")
+        digest = packet_hash(packet)
+        emit(
+            "approval.requested",
+            {"packet_sha256": digest, "packet": packet.model_dump(mode="json")},
+        )
+        return {"packet_sha256": digest, "status": "awaiting_approval"}
+
+    async def approval(state):
+        return approval_node(state, settings)
+
+    async def submit(state):
+        return await submit_packet(state, settings, pool)
+
+    async def record(state):
+        emit("record.completed", {"status": state["status"], "memory_write": "deferred_to_phase_5"})
+        return {}
+
+    def node(name, function):
+        async def wrapped(state):
+            try:
+                update = await function(state)
+                update["budget"] = budget_state(budget)
+                await save_case(pool, state, update)
+                emit("node.completed", {"node": name})
+                return update
+            finally:
+                # Also flush when interrupt unwinds; UI sees approval before this process exits.
+                await flush_current()
+
+        return wrapped
+
+    # Adapted from https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/graph-api.mdx
+    # — explicit nodes/conditional edges, with state saved by the Postgres checkpointer.
+    graph = StateGraph(AgentState)
+    functions = {
+        "intake": intake,
+        "recall_memory": recall,
+        "plan": plan,
+        "execute_steps": execute,
+        "verify": verify,
+        "replan": replan,
+        "decide": decide,
+        "draft": draft,
+        "output_check": output,
+        "approval": approval,
+        "submit": submit,
+        "record": record,
+    }
+    for name, function in functions.items():
+        graph.add_node(name, node(name, function))
+    graph.add_edge(START, "intake")
+    graph.add_conditional_edges("intake", lambda s: "recall_memory" if s.get("evidence") else END)
+    for left, right in (
+        ("recall_memory", "plan"),
+        ("plan", "execute_steps"),
+        ("execute_steps", "verify"),
+        ("replan", "execute_steps"),
+        ("decide", "draft"),
+        ("draft", "output_check"),
+        ("output_check", "approval"),
+        ("submit", "record"),
+        ("record", END),
+    ):
+        graph.add_edge(left, right)
+    graph.add_conditional_edges(
+        "verify",
+        lambda s: (
+            "replan"
+            if settings.self_correction == "on"
+            and s["replans"] < settings.max_replans
+            and (s["rule_result"]["status"] == "missing" or s["rule_result"]["contradictions"])
+            else "decide"
+        ),
+    )
+    graph.add_conditional_edges(
+        "approval", lambda s: END if s["status"] == "rejected_by_merchant" else "submit"
+    )
+    return graph.compile(checkpointer=checkpointer or AsyncPostgresSaver(pool))
+
+
+async def run_case(
+    dispute_id: str | None = None,
+    *,
+    thread_id: str | None = None,
+    auto_approve: bool = False,
+    reject: bool = False,
+    edited_letter: str | None = None,
+    settings: Settings | None = None,
+) -> dict:
+    """Start a fresh attempt, or resume a persisted human interrupt by thread ID."""
+    settings = settings or get_settings()
+    resume = thread_id is not None
+    thread_id = thread_id or f"{dispute_id}-{uuid4().hex[:12]}"
+    config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 100}
+    async with open_pool(settings) as pool:
+        saver = AsyncPostgresSaver(pool)
+        prior = await saver.aget_tuple(config) if resume else None
+        saved = prior.checkpoint["channel_values"] if prior else {}
+        if resume and not saved:
+            raise ValueError("Unknown checkpoint thread")
+        budget = restore_budget(settings, saved)
+        async with event_run(thread_id, pool):
+            with use_budget(budget):
+                async with BrowserSession(settings, thread_id=thread_id) as session:
+                    graph = build_graph(settings, pool, session, budget, checkpointer=saver)
+                    if resume:
+                        response = issue_approval(
+                            saved,
+                            settings,
+                            action="reject"
+                            if reject
+                            else "edit"
+                            if edited_letter is not None
+                            else "approve",
+                            edited_letter=edited_letter,
+                        )
+                        value = Command(resume=response)
+                    else:
+                        value = {"thread_id": thread_id, "dispute_id": dispute_id}
+                    result = await graph.ainvoke(value, config=config)
+                    if result.get("__interrupt__") and auto_approve:
+                        response = issue_approval(result, settings)
+                        result = await graph.ainvoke(Command(resume=response), config=config)
+                    return {k: v for k, v in result.items() if k != "__interrupt__"}

@@ -90,10 +90,15 @@ async def browse(site: str, goal: str, extract_key: str) -> bool:
 def main() -> None:
     """Dispatch commands, reporting only safe error types/messages at the boundary."""
     parser = argparse.ArgumentParser(prog="disputedesk")
-    parser.add_argument("command", choices=["init-db", "llm-smoke", "browse"])
+    parser.add_argument(
+        "command", choices=["init-db", "llm-smoke", "browse", "run-case", "approve"]
+    )
     parser.add_argument(
         "--site", choices=["shopdash", "parceltrack", "payport"], default="shopdash"
     )
+    parser.add_argument("identifier", nargs="?")
+    parser.add_argument("--auto-approve", action="store_true")
+    parser.add_argument("--reject", action="store_true")
     parser.add_argument("--goal")
     parser.add_argument("--extract")
     args = parser.parse_args()
@@ -103,6 +108,30 @@ def main() -> None:
             print("Initialized application tables and LangGraph checkpoints.")
         elif args.command == "llm-smoke":
             llm_smoke()
+        elif args.command in {"run-case", "approve"}:
+            if not args.identifier:
+                parser.error("run-case/approve requires a dispute ID or thread ID")
+            from disputedesk.agent.graph import run_case
+
+            result = asyncio.run(
+                run_case(
+                    args.identifier if args.command == "run-case" else None,
+                    thread_id=args.identifier if args.command == "approve" else None,
+                    auto_approve=args.auto_approve,
+                    reject=args.reject,
+                )
+            )
+            print("Thread: " + result["thread_id"])
+            for plan in result.get("plans", []):
+                print("Plan version " + str(plan["version"]) + ": " + mask(json.dumps(plan)))
+            print("Decision: " + mask(json.dumps(result.get("decision"))))
+            print("Status: " + result.get("status", "unknown"))
+            if result.get("confirmation"):
+                print("Confirmation: " + result["confirmation"])
+            if result.get("status") == "awaiting_approval":
+                print("Approval URL: /approvals/" + result["thread_id"])
+            elif result.get("status") not in {"submitted", "rejected_by_merchant"}:
+                raise SystemExit(1)
         else:
             if not args.goal or not args.extract:
                 parser.error("browse requires --goal and --extract")
