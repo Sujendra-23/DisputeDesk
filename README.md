@@ -23,6 +23,7 @@ DisputeDesk does the work a careful operations person would:
 
 CSCI 599 Assignment 4 capstone. Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Evaluation: [docs/EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md).
+Slides: [docs/DisputeDesk_Technical_Presentation.pptx](docs/DisputeDesk_Technical_Presentation.pptx) ([PDF](docs/DisputeDesk_Technical_Presentation.pdf)).
 
 ## Results at a glance (40 held-out test disputes, real models and browser)
 
