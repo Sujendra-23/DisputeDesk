@@ -252,7 +252,7 @@ One FastAPI codebase, three sites selected by `SITE`. Server-rendered HTML (Jinj
 | `12.6.1` | Duplicate processing | the two charges belong to **different orders with different item lists** | both charges map to the **same** order and no refund | `distinct_orders` (second charge's order) |
 | `13.2` | Cancelled recurring | no cancel request (subscription page **or** `Cancellation request` message) dated before the billing date **and** usage events after the billing date | a cancel request dated before the billing date | `subscription`, `cancellation_messages`, `usage_logs` |
 
-**Merchant preference rule:** if `amount < prefs.min_fight_amount` → decision `accept` (explanation: merchant preference), still goes through approval.
+**Merchant preference rule:** if `amount < prefs.min_fight_amount` → decision `accept` (explanation: merchant preference), still goes through approval. The default is 0 (no preference); the $25 benchmark threshold must be loaded from long-term memory written through `merchant_ui` by the Phase 8 harness.
 
 **Memory lesson rule:** `lessons.historical_win_rate(reason_code, pattern)`; if `n ≥ 3` and win rate `≤ 0.25` → decision `accept` with explanation "historically losing pattern: n=…, won=…". Pattern features: `reason_code`, `amount_bucket` (`<250`, `≥250`), `has_signature` (13.1), `strategy`.
 

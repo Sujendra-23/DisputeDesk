@@ -205,7 +205,7 @@ class RuleResult(BaseModel):
 
 
 class MerchantPreferences(FactModel):
-    min_fight_amount: Money = Decimal("25")
+    min_fight_amount: Money = Decimal("0")
 
 
 class HistoricalWinRate(FactModel):

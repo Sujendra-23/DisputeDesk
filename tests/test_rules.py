@@ -459,6 +459,18 @@ def test_merchant_minimum_is_strict(minimum: Decimal, decision: str) -> None:
         assert "Merchant preference" in policy.explanation
 
 
+def test_no_merchant_preference_applies_no_minimum() -> None:
+    evidence = bundle(
+        next(case for case in CASES if "below_min_fight_amount" in case["gold"]["trap"])
+    )
+    result = verify(evidence)
+    assert MerchantPreferences().min_fight_amount == 0
+    assert result.status == "satisfied" and evidence.dispute.amount < 25
+    assert decide(result, evidence, prefs=None).decision == "fight"
+    assert decide(result, evidence, MerchantPreferences()).decision == "fight"
+    assert decide(result, evidence, MerchantPreferences(min_fight_amount=25)).decision == "accept"
+
+
 class FakeLessons:
     """Explicit unit-test fake; production memory is built in Phase 5."""
 
