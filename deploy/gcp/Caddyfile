@@ -1,0 +1,44 @@
+# HTTPS front door for the GCP deployment. Caddy gets Let's Encrypt certificates
+# automatically for <ip>.sslip.io names (sslip.io resolves them to the embedded IP).
+# Adapted from https://caddyserver.com/docs/caddyfile/patterns — reverse proxy + automatic HTTPS.
+
+(common) {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+}
+
+# The mock sites' /admin endpoints (reset, adjudicate, state) are for the operator only.
+# They already require X-Admin-Token; this also hides them from the internet. The operator
+# calls them inside the compose network (see deploy/gcp/remote-setup.sh).
+(no_admin) {
+	@admin path /admin /admin/*
+	respond @admin 404
+}
+
+{$PUBLIC_HOST} {
+	import common
+	reverse_proxy app:8000
+}
+
+shopdash.{$PUBLIC_HOST} {
+	import common
+	import no_admin
+	reverse_proxy shopdash:8101
+}
+
+parceltrack.{$PUBLIC_HOST} {
+	import common
+	import no_admin
+	reverse_proxy parceltrack:8102
+}
+
+payport.{$PUBLIC_HOST} {
+	import common
+	import no_admin
+	reverse_proxy payport:8103
+}

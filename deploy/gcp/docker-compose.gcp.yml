@@ -1,0 +1,51 @@
+# Google Cloud VM overlay for docker-compose.yml.
+#   docker compose -f docker-compose.yml -f deploy/gcp/docker-compose.gcp.yml up -d --build
+# Only Caddy (80/443) is published. Postgres, the app and the three sites stay on the
+# private compose network. Caddy terminates HTTPS for the app and the sites, and it is also
+# the sites' in-network name (network aliases), so the agent's browser reaches the sites
+# through the same HTTPS URLs a human uses, and the G1 allowlist (built from SHOPDASH_URL,
+# PARCELTRACK_URL, PAYPORT_URL) needs no code change.
+
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  shopdash:
+    ports: !reset []
+    restart: unless-stopped
+
+  parceltrack:
+    ports: !reset []
+    restart: unless-stopped
+
+  payport:
+    ports: !reset []
+    restart: unless-stopped
+
+  app:
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?PUBLIC_HOST must be set in .env}
+    volumes:
+      - ./deploy/gcp/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        aliases:
+          - shopdash.${PUBLIC_HOST}
+          - parceltrack.${PUBLIC_HOST}
+          - payport.${PUBLIC_HOST}
+
+volumes:
+  caddy_data:
+  caddy_config:
