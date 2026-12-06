@@ -57,9 +57,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def guard_evaluation_mode(self) -> Self:
-        """Ablations cannot disable guardrails outside evaluation mode."""
+        """Ablations cannot disable guardrails or self-correction outside evaluation mode."""
         if self.guardrails == "off" and self.eval_mode != 1:
             raise ValueError("GUARDRAILS=off requires EVAL_MODE=1")
+        if self.self_correction == "off" and self.eval_mode != 1:
+            raise ValueError("SELF_CORRECTION=off requires EVAL_MODE=1 (ablation only)")
         return self
 
 

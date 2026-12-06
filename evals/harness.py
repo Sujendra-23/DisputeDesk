@@ -32,7 +32,7 @@ from evals.metrics import summarize, write_report
 
 CONFIGS = {
     "full": {},
-    "no_selfcorrect": {"self_correction": "off"},
+    "no_selfcorrect": {"self_correction": "off", "eval_mode": 1},
     "no_memory": {"memory": "off"},
 }
 RESULTS = Path("evals/results")

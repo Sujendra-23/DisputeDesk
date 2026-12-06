@@ -15,6 +15,19 @@ def test_guardrail_gate(monkeypatch: pytest.MonkeyPatch) -> None:
     assert Settings(_env_file=None).eval_mode == 1
 
 
+def test_self_correction_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GUARDRAILS", raising=False)
+    monkeypatch.setenv("SELF_CORRECTION", "off")
+    monkeypatch.setenv("EVAL_MODE", "0")
+    with pytest.raises(ValidationError, match="SELF_CORRECTION=off requires EVAL_MODE=1"):
+        Settings(_env_file=None)
+    monkeypatch.setenv("EVAL_MODE", "1")
+    assert Settings(_env_file=None).self_correction == "off"
+    monkeypatch.delenv("SELF_CORRECTION")
+    monkeypatch.setenv("EVAL_MODE", "0")
+    assert Settings(_env_file=None).self_correction == "on"
+
+
 def test_secrets_hidden_and_defaults() -> None:
     settings = Settings(_env_file=None, nvidia_api_key="unit-test-only-secret")
     assert "unit-test-only-secret" not in repr(settings)
