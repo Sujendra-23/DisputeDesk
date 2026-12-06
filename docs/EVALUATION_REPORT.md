@@ -229,7 +229,11 @@ so these use OpenAI list prices as stand-ins:
 
 The recovered figure is $2,582 over 40 disputes, averaged over all of them.
 
-**Hosting:** one e2-standard-2 VM ≈ $1.60/day (see the README's deployment section).
+**Hosting (deployment cost per week):** one e2-standard-2 VM in us-west1 with a 30 GB disk
+and a static IP, ≈ $1.60/day running, so **≈ $11/week** if left on 24/7. Stopped between
+demos, only the disk and the reserved IP are billed, ≈ $0.35/day (≈ $2.50/week). These
+are estimates from GCP list prices, not a billing export. Full week with the LLM cost at
+25 disputes/week: ≈ $11 (NIM free) to ≈ $14 (if `gpt-6.1-terra` were billed for both roles).
 
 **Wall time:** the 3 sequential full runs took 7 h 54 min, about 4 min per case including
 adjudication and rate-limit waits. Memory forces sequential order. Without memory, 2
