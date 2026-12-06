@@ -11,6 +11,7 @@ class AgentState(TypedDict, total=False):
     plan: dict
     replans: int
     feedback: str
+    stalled: bool
     rule_result: dict
     decision: dict
     packet: dict

@@ -573,3 +573,28 @@ def test_signature_placeholder_is_not_a_signature(raw: str | None, expected: str
 
     row = DeliveryTracking(tracking_number="PT-1", status="delivered", signature_name=raw)
     assert row.signature_name == expected
+
+
+def test_repeated_unsatisfiable_verdict_stalls_replanning() -> None:
+    """F1 stop rule: the same unsatisfiable verdict twice in a row ends re-planning."""
+    from disputedesk.agent.verifier import verify_evidence
+
+    evidence = baseline("10.4")
+    evidence.prior_transactions.transactions = evidence.prior_transactions.transactions[-1:]
+    state = {"evidence": evidence.model_dump(mode="json")}
+    first = verify_evidence(state)
+    assert first["rule_result"]["status"] == "unsatisfiable" and not first["stalled"]
+    second = verify_evidence(state | first)
+    assert second["stalled"]
+
+
+def test_repeated_missing_evidence_never_stalls() -> None:
+    """A browser retry can still fetch missing evidence, so it keeps re-planning."""
+    from disputedesk.agent.verifier import verify_evidence
+
+    evidence = baseline("10.4")
+    evidence.prior_transactions = None
+    state = {"evidence": evidence.model_dump(mode="json")}
+    first = verify_evidence(state)
+    assert first["rule_result"]["status"] == "missing"
+    assert not verify_evidence(state | first)["stalled"]

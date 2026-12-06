@@ -252,3 +252,70 @@ async def test_budget_exhaustion_records_case_and_never_reaches_approval(monkeyp
     assert state["status"] == "budget_exhausted"
     assert not approvals and not submitted
     assert "__interrupt__" not in state
+
+
+async def test_stalled_verdict_goes_to_decide_without_another_replan(monkeypatch):
+    """Unit fakes: an unchanged unsatisfiable verdict routes to decide, not replan."""
+    case = generate()["dev"][0]
+    settings = Settings(_env_file=None, memory="off")  # Unit fakes: no memory DB.
+    visited = []
+
+    class FakeActor:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def run(self, *args, **kwargs):
+            return ActorResult(
+                success=True,
+                actions=1,
+                evidence=ExtractionResult(
+                    key=K.DISPUTE,
+                    source_url="http://localhost:8103/disputes/D-0001",
+                    grounding=GroundingResult(data=case["dispute"], usable=True),
+                ),
+            )
+
+    async def fake_plan(state, settings, revise=False):
+        visited.append("replan" if revise else "plan")
+        p = {"version": len(visited), "revision_reason": "Unit fake", "steps": []}
+        return {"plan": p, "plans": [p], "replans": state.get("replans", 0) + int(revise)}
+
+    async def fake_execute(state, session):
+        return {}
+
+    def fake_verify(state):
+        visited.append("verify")
+        result = {
+            "status": "unsatisfiable",
+            "strategy": "compelling_evidence",
+            "missing": [],
+            "contradictions": ["Unit fake"],
+            "explanation": "Unit fake",
+        }
+        return {"rule_result": result, "feedback": "Unit fake", "stalled": "rule_result" in state}
+
+    async def stop_at_decide(state, settings):
+        visited.append("decide")
+        raise RuntimeError("stop here")
+
+    async def fake_flush():
+        pass
+
+    for name, function in {
+        "BrowserActor": FakeActor,
+        "plan_evidence": fake_plan,
+        "execute_plan": fake_execute,
+        "verify_evidence": fake_verify,
+        "explain_decision": stop_at_decide,
+        "flush_current": fake_flush,
+    }.items():
+        monkeypatch.setattr("disputedesk.agent.graph." + name, function)
+    graph = build_graph(
+        settings, FakePool(), SimpleNamespace(), RunBudget(), checkpointer=InMemorySaver()
+    )
+    with pytest.raises(RuntimeError, match="stop here"):
+        await graph.ainvoke(
+            {"thread_id": "test-stall", "dispute_id": case["dispute"]["dispute_id"]},
+            config={"configurable": {"thread_id": "test-stall"}},
+        )
+    assert visited == ["plan", "verify", "replan", "verify", "decide"]

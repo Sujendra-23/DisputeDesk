@@ -27,5 +27,27 @@ def verify_evidence(state: dict) -> dict:
         details += " Unviewed history pages: " + str(
             sorted(set(range(1, history.total_pages + 1)) - history.pages_viewed)
         )
-    emit("verify.result", result.model_dump(mode="json"))
-    return {"rule_result": result.model_dump(mode="json"), "feedback": details}
+    rule_result = result.model_dump(mode="json")
+    emit("verify.result", rule_result)
+    stalled = is_stalled(state, rule_result, details)
+    if stalled:
+        emit("verify.stalled", {"status": result.status, "feedback": details})
+    return {"rule_result": rule_result, "feedback": details, "stalled": stalled}
+
+
+def is_stalled(state: dict, rule_result: dict, feedback: str) -> bool:
+    """F1 stop rule: an unsatisfiable verdict repeated unchanged after a re-check is final.
+
+    One re-plan re-checks an unsatisfiable verdict (it may come from an extraction
+    mistake). If the re-check yields the identical verdict and feedback, another
+    re-plan cannot add evidence, so the graph decides instead of looping until the
+    LLM-call budget runs out. Missing evidence is not covered: a browser retry can
+    still fetch it.
+    """
+    previous = state.get("rule_result") or {}
+    return (
+        rule_result["status"] == "unsatisfiable"
+        and previous.get("status") == "unsatisfiable"
+        and previous.get("explanation") == rule_result["explanation"]
+        and state.get("feedback") == feedback
+    )

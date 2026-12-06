@@ -260,6 +260,7 @@ def build_graph(
                 "replan"
                 if settings.self_correction == "on"
                 and s["replans"] < settings.max_replans
+                and not s.get("stalled")
                 and (s["rule_result"]["status"] == "missing" or s["rule_result"]["contradictions"])
                 else "decide"
             )
