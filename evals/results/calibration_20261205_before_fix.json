@@ -1,0 +1,38 @@
+{
+  "agent_confidence": {
+    "cases": 233,
+    "brier": 0.11117038626609442,
+    "reliability": [
+      {
+        "bin": "0.0-0.2",
+        "cases": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "bin": "0.2-0.4",
+        "cases": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "bin": "0.4-0.6",
+        "cases": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "bin": "0.6-0.8",
+        "cases": 2,
+        "mean_confidence": 0.675,
+        "accuracy": 1.0
+      },
+      {
+        "bin": "0.8-1.0",
+        "cases": 231,
+        "mean_confidence": 0.9701298701298701,
+        "accuracy": 0.8831168831168831
+      }
+    ]
+  }
+}

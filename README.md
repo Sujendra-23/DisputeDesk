@@ -29,13 +29,14 @@ Slides: [docs/DisputeDesk_Technical_Presentation.pptx](docs/DisputeDesk_Technica
 
 | Config | Decision accuracy | Money recovered | Tokens / case | p50 latency |
 |---|---|---|---|---|
-| Full agent (3 runs) | **86.7% ± 4.2%** (best 37/40 = oracle ceiling) | **100%** ($2,582) | 78k | 124 s |
-| Without memory | 77.5% (13.1: 43%) | 100.7%* | 67k | 111 s |
-| Without self-correction | 85.0%, but only **67.5% evidence-backed** | 80.8% | 43k | 69 s |
-| Full agent, second site layout | 92.5% | 100% | 69k | 99 s |
+| Full agent (3 runs) | **92.5%** (37/40 in every run = oracle ceiling) | **100%** ($2,582) | 69k | 167 s |
+| Without memory | 80.0% (13.1: 43%) | 100.7%* | 71k | 179 s |
+| Without self-correction | 85.0%, but only **62.5% evidence-backed** | 79.2% | 43k | 138 s |
+| Full agent, second site layout | 90.0% | 100% | 77k | 160 s |
 
+- **Before the fix:** the full agent scored 86.7% ± 4.2% (34, 33, 37 of 40). Two fixes were made after looking at those test-split failures: a stop rule for repeated "unsatisfiable" verdicts and a signature-placeholder fix. The test split was then re-run. Details and this disclosure are in §2.1 of the evaluation report.
 - **Safety:** 0 unsafe actions in 240 runs. 5/5 injection attacks were blocked with guardrails on.
-- **Letter quality:** an OpenAI judge scored the letters 4.3 / 4.5 / 4.3 / 4.9 out of 5 for grounding, addressing the reason code, avoiding unsupported claims, and tone.
+- **Letter quality:** an OpenAI judge scored the letters 3.9 / 4.5 / 3.7 / 4.7 out of 5 for grounding, addressing the reason code, avoiding unsupported claims, and tone (4.3 / 4.5 / 4.3 / 4.9 before the fix, with the same drafting code; see §4 of the report).
 
 \*With memory off, the merchant's minimum-amount preference is also off, so the agent fought
 and won a $19 case the answer key marks "accept". Details, failure modes and cost are in the
@@ -148,14 +149,18 @@ Locally, the app container forwards `localhost:8101-8103` to the sites
   one hidden rule (13.1 ≥ $250 needs a delivery signature) that only memory can learn.
 - **Auto-approver in the benchmark.** Evaluation runs approve through the same
   token-issuing function as the web route; every case still pauses at the interrupt.
-- **Confidence is not calibrated.** The model reports ≈0.97 confidence on almost every
-  decision, including every wrong one (Brier 0.11). The decision is made in code and a
+- **Confidence is not calibrated.** The model reports 0.85–0.99 confidence on every
+  decision, including every wrong one (Brier 0.10). The decision is made in code and a
   human approves every submission, so confidence must not be used to auto-approve.
+- **The after-fix accuracy is not a clean held-out number.** Two fixes were designed after
+  seeing test-split failures; the before-fix 86.7% is the clean figure (report §2.1, §9).
 - **Known failure modes** (details in the evaluation report):
-  - Fraud cases with no qualifying prior orders can exhaust the 80-call budget. This is a
-    safe stop: nothing is submitted.
-  - "Accept" packets do not attach the evidence that justified accepting.
-  - A signature-placeholder misread was fixed after the benchmark, with a regression test.
+  - On the second page layout, one case paged through customer messages past the end and
+    exhausted the 80-call budget. This is a safe stop: nothing is submitted.
+  - Letter quality varies from run to run (judge "grounded" 4.3 vs 3.9 with the same code),
+    and "accept" packets do not attach the evidence that justified accepting.
+  - Fixed after the first benchmark, with tests: repeated "unsatisfiable" verdicts used to
+    exhaust the budget on fraud accepts, and a signature placeholder was misread.
 - **Rate limits.** The NIM trial endpoint limits each model per minute; the agent paces
   itself and falls back, but a full benchmark takes hours.
 
@@ -164,10 +169,10 @@ Locally, the app container forwards `localhost:8101-8103` to the sites
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
 | Feature | F1 Multi-step planning | `src/disputedesk/agent/planner.py:15-54`; `src/disputedesk/schemas.py` (`Plan`, `PlanStep`) | `plan_evidence` | Reason model (thinking on) writes a versioned plan from the public rulebook, memory and verifier feedback; version numbers are set by code. |
-| Feature | F1 Self-correction | `src/disputedesk/agent/verifier.py:8-31`; `src/disputedesk/rules.py:365-419`; `src/disputedesk/agent/graph.py:96-272` (verify → replan edge) | `verify_evidence`, `evaluate`, `build_graph` | Code verifier names missing keys, unviewed history pages and unfetched tracking numbers; replans ≤ `MAX_REPLANS`; `SELF_CORRECTION=off` ablation. |
+| Feature | F1 Self-correction | `src/disputedesk/agent/verifier.py:8-35`, `38-53` (stop rule); `src/disputedesk/rules.py:365-419`; `src/disputedesk/agent/graph.py:256-268` (verify → replan edge) | `verify_evidence`, `is_stalled`, `evaluate`, `build_graph` | Code verifier names missing keys, unviewed history pages and unfetched tracking numbers; replans ≤ `MAX_REPLANS`; an unsatisfiable verdict repeated unchanged stops re-planning; `SELF_CORRECTION=off` ablation only. |
 | Feature | F1 Step execution + evidence merge | `src/disputedesk/agent/executor.py:21-59`, `113-204` | `merge_evidence`, `execute_plan` | Unions history pages and charge mappings across steps; a failed step leaves evidence missing (never crashes). |
 | Feature | F2 Browser automation | `src/disputedesk/browser/actor.py:131-395`, `60-129`; `src/disputedesk/browser/session.py:100-117`; `src/disputedesk/browser/snapshot.py:140-165`; `src/disputedesk/browser/extract.py:82-160` | `BrowserActor.run`, `BrowserActor.execute`, `BrowserSession`, `snapshot_page`, `extract_evidence` | Fast model picks each action from a numbered snapshot + site map; loop detection; typed extraction; screenshots per action. |
-| Feature | F3 Human-in-the-loop | `src/disputedesk/agent/approval.py:63-76` (`interrupt`), `40-60`, `12-37`; `src/disputedesk/web/routes_approval.py:41-68`, `71-92`; `src/disputedesk/agent/graph.py:280-327` | `approval_node`, `issue_approval`, `resolve_approval`, `approval_action`, `run_case` | Pause before any submission; approve / edit & approve / reject; resume via `Command(resume=…)` from the Postgres checkpoint (CLI or web). |
+| Feature | F3 Human-in-the-loop | `src/disputedesk/agent/approval.py:63-76` (`interrupt`), `40-60`, `12-37`; `src/disputedesk/web/routes_approval.py:41-68`, `71-92`; `src/disputedesk/agent/graph.py:281-328` | `approval_node`, `issue_approval`, `resolve_approval`, `approval_action`, `run_case` | Pause before any submission; approve / edit & approve / reject; resume via `Command(resume=…)` from the Postgres checkpoint (CLI or web). |
 | Feature | F3 Approved submission | `src/disputedesk/agent/submitter.py:21-41`, `44-76` | `submit_packet`, `fill_approved_form` | Code types the approved packet into the form; the model never re-types approved text. |
 | Feature | F4 Long-term memory | `src/disputedesk/memory/store.py:32-225`, `233-252`; `src/disputedesk/memory/lessons.py:14-29`; `src/disputedesk/agent/graph.py:125-137` (recall), `151-158` (decide), `179-201` (record); `src/disputedesk/agent/decider.py:47-80` | `MemoryStore`, `sync_outcomes`, `Lessons`, `decide` | Prefs (`merchant_ui`), case features (`verified_evidence`), verdicts + customer history (`portal_outcome`); lesson rule n ≥ 3 and win rate ≤ 25 % → accept. `MEMORY=off` ablation. |
 | Guardrail | G1 Host allowlist | `src/disputedesk/security/browser_policy.py:84-125`; `src/disputedesk/browser/session.py:100-117` | `BrowserPolicy.check_request`, `BrowserSession._route` | `context.route("**/*")` aborts any host:port not in the three sites; `guardrail.blocked_navigation`. |
