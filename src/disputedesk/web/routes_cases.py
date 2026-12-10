@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 
 from disputedesk.browser.session import BrowserSession
 from disputedesk.memory.store import sync_outcomes
+from disputedesk.rules import RULEBOOK
 from disputedesk.web.app import check_csrf, render, require_login
 
 router = APIRouter(dependencies=[Depends(require_login)])
@@ -36,7 +37,8 @@ async def dashboard(request: Request) -> Response:
     for row in cases:
         row["running"] = bool(row["thread_id"]) and runner.running(row["thread_id"])
         row["shown_status"] = row["outcome"] or row["status"]
-    return render(request, "dashboard.html", cases=cases)
+    names = {code: rule.name for code, rule in RULEBOOK.items()}
+    return render(request, "dashboard.html", cases=cases, reason_names=names)
 
 
 @router.post("/disputes/check")
@@ -102,7 +104,22 @@ async def case_view(request: Request, case_id: str, thread: str | None = None) -
     if thread and thread not in known and not THREAD_ID.fullmatch(thread):
         raise HTTPException(404)
     selected = thread or (known[0] if known else None)
-    return render(request, "case.html", case_id=case_id, threads=known, thread=selected)
+    async with request.app.state.pool.connection() as connection:
+        case = await (
+            await connection.execute(
+                "SELECT reason_code, amount FROM cases WHERE case_id = %s", (case_id,)
+            )
+        ).fetchone()
+    rule = RULEBOOK.get(case["reason_code"]) if case else None
+    return render(
+        request,
+        "case.html",
+        case_id=case_id,
+        threads=known,
+        thread=selected,
+        case=case,
+        reason_name=rule.name if rule else "",
+    )
 
 
 @router.get("/api/cases/{thread_id}/events")

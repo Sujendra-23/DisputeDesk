@@ -63,7 +63,11 @@ def create_app(
 
     @app.post("/admin/reset", dependencies=[Depends(require_admin)])
     def reset(body: ResetRequest) -> dict:
-        count = app.state.store.reset(body.scenario_file, body.layout)
+        count = app.state.store.reset(
+            body.scenario_file,
+            body.layout,
+            body.hold_back if site in {"payport", "shopdash"} else (),
+        )
         return {"site": site, "layout": body.layout, "cases": count}
 
     @app.get("/admin/state", dependencies=[Depends(require_admin)])

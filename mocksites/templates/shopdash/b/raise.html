@@ -1,0 +1,23 @@
+{% extends base_template %}
+{% block title %}Raise a dispute (demo) · ShopDash{% endblock %}
+{% block content %}
+<h1>Raise a dispute (demo)</h1>
+{% if raised %}<p class="notice"><strong>Dispute {{ raised }} raised.</strong> It has been sent to the payment processor (PayPort), where it now waits for a response. In DisputeDesk, click <em>Check processor for new disputes</em>.</p>{% endif %}
+<p>Customer view: a customer who has a problem with a payment disputes it. In real life that goes through the customer&rsquo;s bank. This demo page plays that part, and the dispute then arrives in PayPort.</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Order</th><th>Customer</th><th>Amount</th><th>Problem</th><th></th></tr>
+</thead>
+<tbody>{% for d in waiting %}
+<tr>
+<td>{{ d.order_reference }} · {{ d.products }}</td>
+<td>{{ d.customer }}</td>
+<td>${{ '%.2f'|format(d.amount) }}</td>
+<td>{{ d.reason_description }}</td>
+<td><form action="/raise-dispute/{{ d.dispute_id }}" method="post"><button type="submit">Raise a dispute</button></form></td>
+</tr>{% else %}
+<tr><td colspan="5">No payments are waiting to be disputed.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

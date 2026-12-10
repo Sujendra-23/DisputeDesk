@@ -4,9 +4,12 @@ x-site-environment: &site-environment
   SHOPDASH_PASS: ${SHOPDASH_PASS:-change-me}
   PAYPORT_USER: ${PAYPORT_USER:-merchant@demo.shop}
   PAYPORT_PASS: ${PAYPORT_PASS:-change-me}
+  PAYPORT_VIEWER_USER: ${PAYPORT_VIEWER_USER:-}
+  PAYPORT_VIEWER_PASS: ${PAYPORT_VIEWER_PASS:-}
   SHOPDASH_URL: ${SHOPDASH_URL:-http://localhost:8101}
   PARCELTRACK_URL: ${PARCELTRACK_URL:-http://localhost:8102}
   PAYPORT_URL: ${PAYPORT_URL:-http://localhost:8103}
+  PAYPORT_INTERNAL_URL: ${PAYPORT_INTERNAL_URL:-http://payport:8103}
 
 x-mocksite: &mocksite
   image: disputedesk-mocksites:local

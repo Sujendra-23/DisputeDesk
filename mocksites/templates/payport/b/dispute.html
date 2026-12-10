@@ -26,7 +26,10 @@
 <dt>Status</dt>
 <dd>{{ response.status if response else dispute.status }}</dd>{% if dispute.duplicate_charge_id %}<dt>Possible duplicate charge</dt>
 <dd>{{ dispute.duplicate_charge_id }}</dd>{% endif %}</dl>
-</section>{% if not response %}
+</section>{% if not response and role == 'viewer' %}
+<h2>Respond to dispute</h2>
+<p>Responses are sent by DisputeDesk after the merchant approves its recommendation. They cannot be entered by hand with this login.</p>
+{% elif not response %}
 <h2>Respond to dispute</h2>
 <form method="post" action="/disputes/{{ dispute.dispute_id }}/respond" data-danger="true">
 <fieldset>

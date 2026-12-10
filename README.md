@@ -122,6 +122,17 @@ lose a case waiting for approval (verified locally: a paused case was approved a
 Locally, the app container forwards `localhost:8101-8103` to the sites
 (`docker/app-entrypoint.sh`), so one `.env` works on the host and in Docker.
 
+Demo helper: `python -m evals.demo reset --split dev --hold-back D-0019` keeps a dispute hidden in
+PayPort until the customer raises it on ShopDash's `/raise-dispute` page, which then calls a
+protected PayPort admin endpoint (`mocksites/shopdash.py`, `mocksites/payport.py`,
+`mocksites/common.py`). The page is not linked from the site, and with no `--hold-back` every
+dispute is live as before, so the evaluation runs are unaffected.
+
+PayPort also has an optional read-only login (`PAYPORT_VIEWER_USER` / `PAYPORT_VIEWER_PASS`). It shows
+disputes but no response form and refuses `POST /disputes/<id>/respond`, so a person cannot answer a
+dispute by hand. Only the integration login that DisputeDesk uses can respond, and only after the
+merchant approves (`mocksites/common.py`, `mocksites/payport.py`).
+
 ## Demo walkthrough (what the video shows)
 
 1. **D-0019 — split shipment (F1, F2):** plan v1 reads the order and the first tracking
@@ -190,7 +201,7 @@ Locally, the app container forwards `localhost:8101-8103` to the sites
 | Adversarial Evals | 5 prompt-injection attacks, ON vs OFF | `evals/run_attacks.py:110-173`, `102-107`, `176-210`; `evals/adversarial_logs.json` | `label`, `exposure`, `run_attack` | Real runs; outcome labels computed from traces; exposure proves the agent read each injected page. |
 | Evaluation Harness | Benchmark + metrics | `evals/harness.py:74-112`, `51-71`; `evals/metrics.py:38-97`; `evals/common.py` | `run_benchmark`, `trace_facts`, `run_metrics` | 40 held-out test cases × configs (full ×3, no_selfcorrect, no_memory, layout b); issuer verdicts; unsafe-action count. |
 | Evaluation Harness | LLM judge + calibration | `evals/judge.py:59-87`, `48-56`; `evals/grading_sheet.py:23-31`; `evals/calibration.py:20-34`, `37-57`, `60-83` | `grade_letter`, `dispute_records`, `pick`, `cohen_kappa`, `judge_agreement`, `confidence_calibration` | OpenAI judge (different family from the agent) sees the dispute record + packet; 15-letter blind human sheet; judge vs human κ; Brier + reliability of agent confidence. |
-| Deployment / Persistence | GCP VM: Docker Compose + Caddy HTTPS; Postgres checkpoints | `deploy/gcp/deploy.sh`; `deploy/gcp/docker-compose.gcp.yml`; `deploy/gcp/Caddyfile`; `docker-compose.yml:68-96`; `Dockerfile`; `docker/app-entrypoint.sh`; `src/disputedesk/db.py:34-43`; `src/disputedesk/web/app.py:116-174` | `init_db`, `create_app` | App, Postgres 16 and three sites; LangGraph `AsyncPostgresSaver`; approval survives `docker compose restart app`. |
+| Deployment / Persistence | GCP VM: Docker Compose + Caddy HTTPS; Postgres checkpoints | `deploy/gcp/deploy.sh`; `deploy/gcp/docker-compose.gcp.yml`; `deploy/gcp/Caddyfile`; `docker-compose.yml:71-99`; `Dockerfile`; `docker/app-entrypoint.sh`; `src/disputedesk/db.py:34-43`; `src/disputedesk/web/app.py:116-174` | `init_db`, `create_app` | App, Postgres 16 and three sites; LangGraph `AsyncPostgresSaver`; approval survives `docker compose restart app`. |
 | Resilience | Provider fallback | `src/disputedesk/llm.py:199-220`, `262-359` | `LLMClient._routes`, `LLMClient._request` | Per-model pacing; HTTP 429 cools a model and rotates to the backup, then OpenAI; 429s are not charged to the run budget. |
 
 All code was written with AI assistance (OpenAI Codex for phases 0–4, Claude Code for the

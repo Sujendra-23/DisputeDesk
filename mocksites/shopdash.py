@@ -3,12 +3,30 @@
 import sqlite3
 from typing import Any
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from mocksites.common import render, require_login
+from mocksites.common import SiteSettings, render, require_login
 
 router = APIRouter(dependencies=[Depends(require_login)])
+
+
+def notify_payport(settings: SiteSettings, dispute_id: str) -> None:
+    """Tell PayPort the customer raised this dispute (admin call; never reachable by the agent)."""
+    try:
+        response = httpx.post(
+            f"{settings.payport_internal_url.rstrip('/')}/admin/raise-dispute/{dispute_id}",
+            headers={"X-Admin-Token": settings.site_admin_token.get_secret_value()},
+            timeout=10,
+        )
+    except httpx.TransportError:
+        raise HTTPException(
+            502, "PayPort is not reachable, so the dispute was not raised"
+        ) from None
+    if response.status_code == 404:
+        raise HTTPException(404, "PayPort has no such dispute waiting to be raised")
+    response.raise_for_status()
 
 
 def all_orders(request: Request) -> list[dict[str, Any]]:
@@ -55,6 +73,33 @@ def orders(request: Request, q: str = "", page: int = Query(1, ge=1)) -> HTMLRes
         pages=max(1, (len(rows) + 9) // 10),
         total=len(rows),
     )
+
+
+@router.get("/raise-dispute")
+def raise_dispute_page(request: Request, raised: str = "") -> HTMLResponse:
+    """Demo page: the customer disputes a payment. Not linked from any other ShopDash page."""
+    store = request.app.state.store
+    held = store.held_back()
+    waiting = [
+        {
+            **case["dispute"],
+            "products": ", ".join(item["title"] for item in case["store"]["order"]["items"]),
+            "customer": case["store"]["customer"]["name"],
+        }
+        for case in store.cases()
+        if case["dispute"]["dispute_id"] in held
+    ]
+    return render(request, "raise", waiting=waiting, raised=raised)
+
+
+@router.post("/raise-dispute/{dispute_id}")
+def raise_dispute(request: Request, dispute_id: str) -> RedirectResponse:
+    store = request.app.state.store
+    if dispute_id not in store.held_back():
+        raise HTTPException(404, "That payment has no dispute waiting to be raised")
+    notify_payport(request.app.state.settings, dispute_id)
+    store.raise_dispute(dispute_id)
+    return RedirectResponse(f"/raise-dispute?raised={dispute_id}", status_code=303)
 
 
 @router.get("/orders/{order_id}")

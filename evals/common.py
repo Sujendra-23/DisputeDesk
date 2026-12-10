@@ -30,14 +30,21 @@ def _admin(settings: Settings) -> dict[str, str]:
     return {"X-Admin-Token": settings.site_admin_token.get_secret_value()}
 
 
-async def reset_sites(settings: Settings, split: str, layout: str = "a") -> None:
+async def reset_sites(
+    settings: Settings, split: str, layout: str = "a", hold_back: tuple[str, ...] = ()
+) -> None:
+    """Load a scenario split into all three sites (`hold_back`: demo-only hidden disputes)."""
     async with httpx.AsyncClient(timeout=30) as client:
         for site in SITES:
             url = getattr(settings, f"{site}_url").rstrip("/") + "/admin/reset"
             response = await client.post(
                 url,
                 headers=_admin(settings),
-                json={"scenario_file": f"{split}.json", "layout": layout},
+                json={
+                    "scenario_file": f"{split}.json",
+                    "layout": layout,
+                    "hold_back": list(hold_back),
+                },
             )
             response.raise_for_status()
 

@@ -1,33 +1,105 @@
 {% extends "base.html" %}
 {% block title %}{{ case_id }} · DisputeDesk{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="/">Cases</a> › Case {{ case_id }}</p>
 <h1>Case {{ case_id }}</h1>
+{% if case %}<p class="subtitle"><span class="code">{{ case.reason_code }}</span> {{ reason_name }} · <strong>${{ '%.2f'|format(case.amount) }}</strong></p>{% endif %}
 {% if threads|length > 1 %}
-<p class="muted">Attempts:
-  {% for t in threads %}<a href="/cases/{{ case_id }}?thread={{ t }}"{% if t == thread %} aria-current="page"{% endif %}>{{ t.rsplit('-', 1)[1] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
-</p>
+<details class="small muted runs"><summary>This case has been run before ({{ threads|length - 1 }} earlier run(s)). Click to open one.</summary>
+  {% for t in threads %}{% if t != thread %}<a href="/cases/{{ case_id }}?thread={{ t }}">{{ t.rsplit('-', 1)[1] }}</a> {% endif %}{% endfor %}
+</details>
 {% endif %}
 {% if not thread %}
-<p>This case has not been run yet.</p>
-<form method="post" action="/cases/{{ case_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Run agent</button></form>
+<section class="card">
+  <p>The agent has not worked on this case yet.</p>
+  <form method="post" action="/cases/{{ case_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Run agent</button></form>
+</section>
 {% else %}
 <div id="live" data-thread="{{ thread }}">
-  <section class="card summary">
-    <div><span class="label">Status</span> <strong id="status">loading…</strong></div>
-    <div><span class="label">LLM calls</span> <span id="calls">0</span></div>
-    <div><span class="label">Tokens</span> <span id="tokens">0</span></div>
-    <div><span class="label">Model time</span> <span id="latency">0 s</span></div>
-    <div><span class="label">Rate-limited</span> <span id="limited">0</span></div>
-    <div><span class="label">OpenAI cost</span> <span id="cost">$0.0000</span></div>
-    <div id="approve-link" hidden><a class="button" href="/approvals/{{ thread }}">Review &amp; approve</a></div>
+  <details class="small help-box"><summary>What do these words mean?</summary>
+    <ul>
+      <li><strong>Plan:</strong> the AI&rsquo;s list of evidence to collect and from which website.</li>
+      <li><strong>Verifier:</strong> ordinary code (not AI) that checks the evidence against the card network&rsquo;s rules. If something is missing, the AI writes a new plan.</li>
+      <li><strong>Guardrail:</strong> a safety check in code that stops an unsafe or wrong step.</li>
+      <li><strong>Memory:</strong> results of past cases that the agent remembers.</li>
+      <li><strong>Fight / Accept:</strong> challenge the chargeback with evidence, or give up that payment and avoid the fee.</li>
+    </ul></details>
+  <ol class="howto small">
+    <li><strong>1 · Where it is</strong> the progress bar below</li>
+    <li><strong>2 · What it decided</strong> the answer card</li>
+    <li><strong>3 · Why</strong> the tabs at the bottom: timeline, plans, checks, guardrails, screenshots</li>
+  </ol>
+
+  <section class="card now" id="now-card" aria-live="polite">
+    <span class="label">1 · Where the agent is</span>
+    <div class="now-line"><span id="now-dot" class="dot"></span><strong id="now">Loading…</strong> <span id="elapsed" class="small muted"></span></div>
+    <div class="small muted" id="now-detail"></div>
+    <ol class="stepper" id="stepper">
+      <li data-stage="intake">Read dispute</li>
+      <li data-stage="memory">Check memory</li>
+      <li data-stage="plan">Plan evidence</li>
+      <li data-stage="collect">Collect in browser</li>
+      <li data-stage="verify">Verify (code)</li>
+      <li data-stage="decide">Decide (code)</li>
+      <li data-stage="draft">Draft letter</li>
+      <li data-stage="approval">Your approval</li>
+      <li data-stage="submit">Submit</li>
+    </ol>
   </section>
-  <section><h2>Memory used</h2><div id="memory" class="muted">—</div></section>
-  <section><h2>Plans</h2><div id="plans" class="plans"></div></section>
-  <section><h2>Verification</h2><div id="verify"></div></section>
-  <section><h2>Decision</h2><div id="decision" class="muted">—</div></section>
-  <section><h2>Guardrails</h2><ul id="guardrails" class="guardrails"><li class="muted">None triggered yet.</li></ul></section>
-  <section><h2>Browser steps</h2><div id="steps"></div></section>
+
+  <section class="card answer" id="answer">
+    <span class="label">2 · What the agent decided</span>
+    <div id="decision"><p class="muted">No decision yet. The agent decides only after the verifier has checked the evidence.</p></div>
+    <div id="approve-link" hidden><a class="button" href="/approvals/{{ thread }}">Review the letter &amp; approve →</a></div>
+    <p class="small muted" style="margin:.5rem 0 0">Status: <strong id="status">loading…</strong></p>
+  </section>
+
+  <section class="card">
+    <span class="label">At a glance</span>
+    <div class="glance">
+      <button type="button" class="tile" data-tab="plans"><span class="num" id="n-plans">0</span><span>evidence plans<br><span class="muted small" id="n-replans">no re-planning</span></span></button>
+      <button type="button" class="tile" data-tab="verify"><span class="num" id="n-checks">0</span><span>verifier checks<br><span class="muted small" id="n-lastcheck">—</span></span></button>
+      <button type="button" class="tile" data-tab="steps"><span class="num" id="n-actions">0</span><span>browser actions<br><span class="muted small" id="n-shots">0 screenshots</span></span></button>
+      <button type="button" class="tile" data-tab="guards"><span class="num" id="n-guards">0</span><span>guardrail stops<br><span class="muted small">safety checks in code</span></span></button>
+    </div>
+    <p class="small muted cost">Model usage: <span id="calls">0</span> calls · <span id="tokens">0</span> tokens · <span id="latency">0 s</span> model time · <span id="limited">0</span> rate-limited · OpenAI cost <span id="cost">$0.0000</span></p>
+  </section>
+
+  <h2>3 · Why: the agent's work, step by step</h2>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="timeline" class="active">Timeline</button>
+    <button type="button" role="tab" data-tab="plans">Evidence plans <span class="count" id="t-plans">0</span></button>
+    <button type="button" role="tab" data-tab="verify">Verifier checks <span class="count" id="t-verify">0</span></button>
+    <button type="button" role="tab" data-tab="guards">Guardrails <span class="count" id="t-guards">0</span></button>
+    <button type="button" role="tab" data-tab="steps">Browser &amp; screenshots <span class="count" id="t-steps">0</span></button>
+    <button type="button" role="tab" data-tab="memory">Memory used</button>
+  </div>
+
+  <section class="tab-panel" data-panel="timeline">
+    <p class="muted small sec-note">Everything that happened, in order, in plain English. Green = progress, amber = the agent had to adjust, shield = a guardrail stepped in.</p>
+    <ol id="feed" class="feed card"><li class="muted">Waiting for the first event…</li></ol>
+  </section>
+  <section class="tab-panel" data-panel="plans" hidden>
+    <p class="muted small sec-note">The model writes a plan of which evidence to collect from which site. If the verifier (code) finds something missing or contradictory, the model writes a new version. The newest plan is first.</p>
+    <div id="plans" class="plans"></div>
+  </section>
+  <section class="tab-panel" data-panel="verify" hidden>
+    <p class="muted small sec-note">After each plan, plain Python code checks the collected evidence against the rulebook for this reason code. The model cannot override this check.</p>
+    <div id="verify"><p class="muted">No checks yet.</p></div>
+  </section>
+  <section class="tab-panel" data-panel="guards" hidden>
+    <p class="muted small sec-note">Safety checks enforced in code, not in the prompt. Each line is something a guardrail stopped; the run then carried on safely.</p>
+    <ul id="guardrails" class="guardrails card"><li class="muted">No guardrail had to step in.</li></ul>
+  </section>
+  <section class="tab-panel" data-panel="steps" hidden>
+    <p class="muted small sec-note">Every action the agent took in a real browser, grouped by plan step. Click a step to open it; click a screenshot to enlarge it.</p>
+    <div id="steps"></div>
+  </section>
+  <section class="tab-panel" data-panel="memory" hidden>
+    <p class="muted small sec-note">What the agent remembered from earlier cases before it started planning.</p>
+    <div id="memory" class="card">—</div>
+  </section>
 </div>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=15"></script>
 {% endif %}
 {% endblock %}

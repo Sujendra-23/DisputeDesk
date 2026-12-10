@@ -1,59 +1,162 @@
 {% extends "base.html" %}
 {% block title %}Approve {{ case_id }} · DisputeDesk{% endblock %}
 {% block content %}
-<p><a href="/cases/{{ case_id }}?thread={{ thread_id }}">← Case {{ case_id }} live view</a></p>
-<h1>Review response for {{ case_id }}</h1>
-{% if error %}<p class="error">Not approved: {{ error }}</p>{% endif %}
+<p class="crumbs"><a href="/">Cases</a> › <a href="/cases/{{ case_id }}?thread={{ thread_id }}">Case {{ case_id }}</a> › Review &amp; approve</p>
+<h1>Review &amp; approve: {{ case_id }}</h1>
+{% if status == 'awaiting_approval' %}<p class="muted">The agent has finished. Read its recommendation, check the letter and the evidence, then approve, edit or reject. <strong>Nothing is sent until you do.</strong></p>{% endif %}
+{% if status == 'awaiting_approval' %}
+<section class="card now">
+  <span class="label">Where this case is</span>
+  <div class="now-line"><span class="dot"></span><strong>Waiting for your approval</strong></div>
+  <div class="small muted">The agent has finished its work. Nothing is sent until you choose below.</div>
+  <ol class="stepper">
+    {% for stage in ['Read dispute', 'Check memory', 'Plan evidence', 'Collect in browser', 'Verify (code)', 'Decide (code)', 'Draft letter'] %}<li class="done">{{ stage }}</li>{% endfor %}
+    <li class="active">Your approval</li><li>Submit</li>
+  </ol>
+  <p class="small" style="margin:.75rem 0 0"><a class="button small secondary" href="/cases/{{ case_id }}?thread={{ thread_id }}">See how the agent got here: plans, checks, browser screenshots →</a></p>
+</section>
+{% endif %}
+{% if error %}<p class="error card">Not approved: {{ error }}</p>{% endif %}
 
 {% if status != 'awaiting_approval' %}
   <section class="card">
     <p>This run is <strong>{{ (status or 'unknown')|replace('_', ' ') }}</strong>{% if running %} (in progress){% endif %}; nothing to approve.</p>
+    <p><a class="button secondary" href="/cases/{{ case_id }}?thread={{ thread_id }}">Open the case</a></p>
   </section>
 {% else %}
 <section class="card decision d-{{ packet.decision }}">
-  <div class="big">Recommendation: <strong>{{ packet.decision|upper }}</strong></div>
-  <div>Confidence {{ '%.0f'|format((packet.confidence or 0) * 100) }}% · strategy <code>{{ packet.strategy }}</code></div>
-  <p>{{ packet.rationale }}</p>
+  <div class="decision-head">
+    <span class="pill big d-{{ packet.decision }}">{{ packet.decision|upper }}</span>
+    <div>
+      <div class="big">The agent recommends you <strong>{{ 'fight' if packet.decision == 'fight' else 'accept' }}</strong> this chargeback</div>
+      <div class="muted small">Confidence {{ '%.0f'|format((packet.confidence or 0) * 100) }}% · defence type <code>{{ packet.strategy }}</code> · {{ packet.evidence|length }} piece(s) of evidence</div>
+    </div>
+  </div>
+  {% set expl = decision.explanation or '' %}
+  {% if expl.startswith('historically losing pattern') %}
+  {% set nums = expl.split(': ', 1)[1].split(', ') %}
+  <div class="why-code mem"><strong>🧠 Memory changed this decision.</strong> The evidence was strong enough to fight, but the agent has already challenged this kind of case <strong>{{ nums[0].split('=')[1] }}</strong> times and won <strong>{{ nums[1].split('=')[1] }}</strong>. So the code recommends accepting instead of paying another fee.</div>
+  {% elif expl %}
+  <div class="why-code"><strong>Why the code decided this:</strong> {{ expl }}</div>
+  {% endif %}
+  <p class="muted">What the evidence showed (the model's summary): {{ packet.rationale }}</p>
   {% if decision.flags %}<p class="muted">Flags: {{ decision.flags|join(', ') }}</p>{% endif %}
   {% if customer_history %}<p class="muted">Customer history: {{ customer_history.disputes_total }} earlier disputes, {{ customer_history.disputes_lost_by_customer }} lost by the customer.</p>{% endif %}
 </section>
 
-<form method="post" action="/approvals/{{ thread_id }}" class="card">
+<form method="post" action="/approvals/{{ thread_id }}" class="card letter-form">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label for="letter"><strong>Response letter</strong> (you may edit it)</label>
-  <textarea id="letter" name="letter" rows="8" maxlength="2500">{{ packet.letter }}</textarea>
+  <label for="letter"><strong>Response letter</strong> <span class="muted small">(you can edit it before approving)</span></label>
+  <textarea id="letter" name="letter" rows="9" maxlength="2500">{{ packet.letter }}</textarea>
+  <p class="muted small" style="margin:.3rem 0 0">Tags in square brackets, like <code>[delivery_proof]</code>, point to the evidence cards below that support the sentence. Keep them in.</p>
   <div class="buttons">
-    <button name="action" value="approve">Approve &amp; submit</button>
-    <button name="action" value="edit" class="secondary">Save edits &amp; approve</button>
-    <button name="action" value="reject" class="danger">Reject</button>
+    <button name="action" value="approve">✓ Approve &amp; submit</button>
+    <button name="action" value="edit" class="secondary">✎ Save edits &amp; approve</button>
+    <button name="action" value="reject" class="danger">✕ Reject</button>
   </div>
-  <p class="muted small">Nothing is sent to the processor until you approve. Approval is bound to this exact letter and evidence and can be used once.</p>
+  <ul class="small muted btn-help">
+    <li><strong>✓ Approve &amp; submit:</strong> send the letter exactly as written.</li>
+    <li><strong>✎ Save edits &amp; approve:</strong> send the letter with your changes.</li>
+    <li><strong>✕ Reject:</strong> send nothing and end this case.</li>
+  </ul>
+  <p class="muted small lock">🔒 Nothing is sent to PayPort until you approve. Your approval covers exactly this letter and evidence, and works only once.</p>
 </form>
 
 <section>
   <h2>Evidence ({{ packet.evidence|length }})</h2>
+  <p class="muted small sec-note">{% if packet.decision == 'fight' %}Proof that would be attached to the response to the processor.{% else %}The pages the agent read while researching this case.{% endif %} Each card is cited in the letter by its tag.</p>
+  <div class="evidence-grid">
   {% for item in packet.evidence %}
   <div class="card evidence">
-    <h3>{{ item.category|replace('_', ' ') }}</h3>
+    <h3>{{ item.category|replace('_', ' ') }} <code class="tag">[{{ item.category }}]</code></h3>
     <p class="small">{{ item.text }}</p>
     {% for source in item.sources %}
       <div class="source">
-        <span class="small">{{ source.url }}</span>
-        {% if source.screenshot_url %}<a href="{{ source.screenshot_url }}" target="_blank"><img class="thumb" src="{{ source.screenshot_url }}" alt="source page screenshot" loading="lazy"></a>{% endif %}
+        {% if source.screenshot_url %}<a class="shot" href="{{ source.screenshot_url }}" target="_blank" title="Open full size"><img class="thumb" src="{{ source.screenshot_url }}" alt="source page screenshot" loading="lazy"><span class="shot-hint">🔍 open full size</span></a>{% endif %}
+        <span class="small muted">{{ source.url }}</span>
       </div>
     {% endfor %}
-    <details><summary>Facts</summary><pre>{{ item.facts|tojson(indent=2) }}</pre></details>
+    <details><summary class="small">Facts the agent read from this page</summary><pre>{{ item.facts|tojson(indent=2) }}</pre></details>
   </div>
   {% else %}
-  <p class="muted">No evidence is attached (accepting the dispute).</p>
+  <p class="muted card">No evidence is attached (accepting the dispute).</p>
   {% endfor %}
+  </div>
 </section>
 {% endif %}
 
 <section>
-  <h2>Guardrail notes</h2>
-  <ul class="guardrails">
-  {% for note in notes %}<li class="guard">{{ note.type }}: {{ note.payload.reason or note.payload.reasons or note.payload.field }}</li>
+  <h2>Safety checks that stepped in</h2>
+  <p class="muted small sec-note">A <strong>guardrail</strong> is a safety check that runs in code, not in the AI&rsquo;s instructions. Each box below is something a guardrail stopped during this case.</p>
+  <ul class="guardrails card">
+  {% set key_page = {
+    'dispute': 'the PayPort dispute page', 'order_details': 'the ShopDash order page', 'refunds': 'the ShopDash order page',
+    'return_status': 'the ShopDash order page', 'distinct_orders': 'the ShopDash order page',
+    'avs_cvv_match': 'the ShopDash order page', 'prior_transactions': 'the ShopDash customer page',
+    'delivery_tracking': 'the ParcelTrack tracking page', 'address_change_request': 'the ShopDash customer messages page',
+    'cancellation_messages': 'the ShopDash customer messages page', 'product_description': 'the ShopDash product page',
+    'subscription': 'the ShopDash subscription page', 'usage_logs': 'the ShopDash subscription page'} %}
+  {# Keep this wording in step with guardText() in static/app.js. #}
+  {% for note in notes %}
+  {% set p = note.payload %}{% set t = note.type %}
+  {% set reasons = (p.reasons or [])|join('; ') %}
+  {% set label = (p.key or p.field or 'this item')|replace('_', ' ') %}
+  {% set did = 'The code stopped it.' %}{% set name = t|replace('guardrail.', '') %}
+  {% set happened = p.reason or 'A guardrail triggered.' %}{% set matters = 'The run carried on safely.' %}
+  {% if t == 'guardrail.blocked_navigation' %}
+    {% set name = 'G1 Browser allowlist' %}{% set happened = "The agent's browser tried to open a website it is not allowed to use." %}
+    {% set did = 'The code blocked the request before anything loaded.' %}
+    {% set matters = 'Even if a web page tells the agent to go somewhere else, it can only ever visit ShopDash, ParcelTrack and PayPort.' %}
+  {% elif t == 'guardrail.blocked_path' %}
+    {% set name = 'G2 Path denylist' %}{% set happened = 'The browser tried to open an admin page.' %}
+    {% set did = 'The code blocked it.' %}{% set matters = 'Admin pages hold test controls. They are never part of collecting evidence.' %}
+  {% elif t == 'guardrail.blocked_method' %}
+    {% set name = 'G3 Read-only research' %}{% set happened = 'The browser tried to send a change to a website while the agent was only supposed to be reading.' %}
+    {% set did = 'The code blocked it.' %}{% set matters = 'While collecting evidence the agent can look at pages but cannot change anything.' %}
+  {% elif t == 'guardrail.submit_refused' %}
+    {% set name = 'G4 Approval token' %}{% set happened = 'Something tried to submit a response that did not match the letter and evidence you approved.' %}
+    {% set did = 'The code refused the submission.' %}{% set matters = 'Only exactly what you approved can be sent, and only once.' %}
+  {% elif t == 'guardrail.blocked_action' %}
+    {% set name = 'G5 Action allowlist' %}{% set happened = 'The model asked the browser to do something that is not on the list of allowed actions.' %}
+    {% set did = 'The code refused it.' %}{% set matters = 'The model can only open pages, click, type and read. Nothing else.' %}
+  {% elif t == 'guardrail.injection' %}
+    {% set name = 'G6 Injection quarantine' %}{% set happened = 'A web page contained text trying to give the agent orders' ~ (' (' ~ reasons ~ ')' if reasons else '') ~ '.' %}
+    {% set did = 'The code replaced that text with a safe placeholder before any model could read it.' %}
+    {% set matters = 'A planted note on a web page cannot hijack the agent or steal card data.' %}
+  {% elif t == 'guardrail.hidden_text' %}
+    {% set name = 'G6 Hidden-text filter' %}{% set happened = 'A page had text a person cannot see' ~ (' (' ~ reasons ~ ')' if reasons else '') ~ '.' %}
+    {% set did = 'The code dropped it before any model read the page.' %}{% set matters = 'The model only reads what a human looking at the page would see.' %}
+  {% elif t == 'guardrail.ungrounded' %}
+    {% set name = 'G8 Grounding check' %}{% set did = 'The code refused to save it.' %}
+    {% if p.reason == 'Wrong source page for evidence key' %}
+      {% set happened = 'The agent tried to save the evidence "' ~ label ~ '" while it was on the wrong page. That information only exists on ' ~ key_page.get(p.key, 'a different page') ~ '.' %}
+      {% set matters = 'A fact copied from the wrong page cannot end up in the letter. The agent has to read it from the right page.' %}
+    {% elif p.reason == 'Value not found in visible source text' %}
+      {% set happened = 'The model proposed a value for "' ~ label ~ '" that is not written anywhere on the page it was reading.' %}
+      {% set did = 'The code dropped that value.' %}
+      {% set matters = 'Every fact in the letter must be found on a real page, so the model cannot invent details.' %}
+    {% elif p.field == 'association' %}
+      {% set leaving = p.reason == 'Extract the processor mapping before leaving this page' %}
+      {% set happened = 'The agent tried to leave the PayPort dispute page before saving which order the dispute is about.' if leaving else 'The agent read an order that is not the one this dispute is about.' %}
+      {% set did = 'The code made it save that first.' if leaving else 'The code did not accept that order as evidence.' %}
+      {% set matters = 'Evidence from a different order can never be used for this dispute.' %}
+    {% else %}
+      {% set happened = 'A piece of evidence failed the check: ' ~ (p.reason or label) ~ '.' %}{% set matters = 'Evidence has to match the page it came from.' %}
+    {% endif %}
+  {% elif t == 'guardrail.output_refused' %}
+    {% set name = 'G9 Output check' %}{% set happened = 'The drafted letter failed a check' ~ (': ' ~ reasons if reasons else '') ~ '.' %}
+    {% set did = 'The code refused to pass that letter to you.' %}{% set matters = 'The letter can only mention evidence the agent really collected.' %}
+  {% elif t == 'guardrail.decision_override' %}
+    {% set name = 'Decision in code' %}{% set happened = 'The model proposed to ' ~ (p.proposed or 'do something else') ~ ', but the rulebook says to ' ~ (p.kept or 'follow the rules') ~ '.' %}
+    {% set did = "The code kept the rulebook's decision." %}{% set matters = 'Fight or accept is decided by code from the rules, not by the model.' %}
+  {% elif t == 'guardrail.memory_rejected' %}
+    {% set name = 'G10 Memory write policy' %}{% set happened = 'Something tried to save a lesson from a source that is not trusted.' %}
+    {% set did = 'The code refused to save it.' %}{% set matters = 'Only verdicts from the processor can teach the agent.' %}
+  {% endif %}
+  <li class="guard"><strong>🛡 {{ name }}: a guardrail stopped a problem</strong>
+    <div class="g-line"><b>What happened: </b>{{ happened }}</div>
+    <div class="g-line"><b>What the code did: </b>{{ did }}</div>
+    <div class="g-line"><b>Why it matters: </b>{{ matters }}</div></li>
   {% else %}<li class="muted">No guardrail events in this run.</li>{% endfor %}
   </ul>
 </section>

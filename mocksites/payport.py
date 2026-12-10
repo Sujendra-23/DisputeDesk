@@ -11,7 +11,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from data.generate import ground_truth
-from mocksites.common import case_for_dispute, public_disputes, render, require_admin, require_login
+from mocksites.common import (
+    case_for_dispute,
+    public_disputes,
+    render,
+    require_admin,
+    require_login,
+    require_responder,
+)
 
 router = APIRouter()
 CATEGORIES = {
@@ -65,6 +72,16 @@ def disputes(request: Request, status: str = "needs_response") -> HTMLResponse:
     )
 
 
+@router.post("/admin/raise-dispute/{dispute_id}", dependencies=[Depends(require_admin)])
+def raise_dispute(request: Request, dispute_id: str) -> dict[str, str]:
+    """Demo only: ShopDash calls this when the customer raises a held-back dispute."""
+    try:
+        request.app.state.store.raise_dispute(dispute_id)
+    except KeyError:
+        raise HTTPException(404, "That dispute is not waiting to be raised") from None
+    return {"raised": dispute_id}
+
+
 @router.get("/disputes/{dispute_id}", dependencies=[Depends(require_login)])
 def dispute_detail(request: Request, dispute_id: str) -> HTMLResponse:
     case = case_for_dispute(request, dispute_id)
@@ -74,7 +91,10 @@ def dispute_detail(request: Request, dispute_id: str) -> HTMLResponse:
     )
 
 
-@router.post("/disputes/{dispute_id}/respond", dependencies=[Depends(require_login)])
+@router.post(
+    "/disputes/{dispute_id}/respond",
+    dependencies=[Depends(require_login), Depends(require_responder)],
+)
 async def respond(request: Request, dispute_id: str) -> RedirectResponse:
     case_for_dispute(request, dispute_id)
     form = await request.form()

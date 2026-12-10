@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}DisputeDesk{% endblock %}</title>
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=15">
 </head>
 <body>
+{% set path = request.url.path %}
 <header class="top">
-  <a class="brand" href="/">DisputeDesk</a>
+  <a class="brand" href="/"><span class="logo" aria-hidden="true">DD</span> DisputeDesk
+    <span class="tagline">chargeback assistant</span></a>
   {% if merchant %}
   <nav>
-    <a href="/">Cases</a>
-    <a href="/memory">Memory</a>
+    <a href="/" title="All chargeback disputes and what the agent did with each" {% if path == '/' or path.startswith('/cases') or path.startswith('/approvals') %}class="active" aria-current="page"{% endif %}>Cases</a>
+    <a href="/memory" title="What the agent has learned from past cases" {% if path.startswith('/memory') %}class="active" aria-current="page"{% endif %}>Memory</a>
     <form method="post" action="/logout" class="inline"><button class="link">Log out</button></form>
   </nav>
   {% endif %}
@@ -20,5 +22,6 @@
 <main>
 {% block content %}{% endblock %}
 </main>
+<footer class="foot">DisputeDesk · nothing is submitted to the processor without your approval</footer>
 </body>
 </html>

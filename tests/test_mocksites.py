@@ -461,3 +461,146 @@ def test_order_search_matches_customer_id(site_client):
         c for c in generate()["dev"] if c["store"]["customer"]["customer_id"] != customer_id
     )
     assert f"/orders/{unrelated['store']['order']['order_id']}" not in response.text
+
+
+def _reset_held(client, hold: list[str]) -> None:
+    response = client.post(
+        "/admin/reset",
+        headers=ADMIN,
+        json={"scenario_file": "dev.json", "layout": "a", "hold_back": hold},
+    )
+    assert response.status_code == 200
+
+
+@pytest.fixture
+def raise_flow(site_client, monkeypatch):
+    """ShopDash and PayPort test clients; ShopDash's call to PayPort goes to the PayPort app."""
+    shop, pay = site_client("shopdash"), site_client("payport")
+    import mocksites.shopdash as shopdash
+
+    def notify(settings, dispute_id: str) -> None:
+        response = pay.post(f"/admin/raise-dispute/{dispute_id}", headers=ADMIN)
+        if response.status_code == 404:
+            raise shopdash.HTTPException(404, "not waiting")
+        response.raise_for_status()
+
+    monkeypatch.setattr(shopdash, "notify_payport", notify)
+    return shop, pay
+
+
+def test_default_reset_holds_nothing_back(raise_flow) -> None:
+    shop, pay = raise_flow
+    assert "D-0019" in pay.get("/disputes?status=needs_response").text
+    assert "No payments are waiting" in shop.get("/raise-dispute").text
+
+
+def test_customer_raises_dispute_in_shopdash_and_it_reaches_payport(raise_flow) -> None:
+    shop, pay = raise_flow
+    _reset_held(shop, ["D-0019"])
+    _reset_held(pay, ["D-0019"])
+    # Before: PayPort knows nothing about it, but the order exists in ShopDash.
+    assert "D-0019" not in pay.get("/disputes?status=all").text
+    assert pay.get("/disputes/D-0019").status_code == 404
+    assert shop.get("/orders/O-00019").status_code == 200
+    page = shop.get("/raise-dispute").text
+    assert "O-00019" in page and "Raise a dispute" in page
+    # Raise it from ShopDash.
+    raised = shop.post("/raise-dispute/D-0019", follow_redirects=False)
+    assert raised.status_code == 303
+    assert "Dispute D-0019 raised" in shop.get(raised.headers["location"]).text
+    # After: PayPort lists it as needing a response, and ShopDash no longer offers it.
+    assert "D-0019" in pay.get("/disputes?status=needs_response").text
+    assert pay.get("/disputes/D-0019").status_code == 200
+    assert "No payments are waiting" in shop.get("/raise-dispute").text
+
+
+def test_raising_is_refused_for_live_unknown_or_repeat_disputes(raise_flow) -> None:
+    shop, pay = raise_flow
+    _reset_held(shop, ["D-0019"])
+    _reset_held(pay, ["D-0019"])
+    assert shop.post("/raise-dispute/D-0001").status_code == 404  # already live
+    assert shop.post("/raise-dispute/D-9999").status_code == 404  # unknown
+    assert shop.post("/raise-dispute/D-0019", follow_redirects=False).status_code == 303
+    assert shop.post("/raise-dispute/D-0019").status_code == 404  # already raised
+
+
+def test_raise_endpoints_need_credentials(site_client) -> None:
+    pay = site_client("payport")
+    _reset_held(pay, ["D-0019"])
+    assert pay.post("/admin/raise-dispute/D-0019").status_code == 403  # no admin token
+    assert "D-0019" not in pay.get("/disputes?status=all").text
+    anonymous = site_client("shopdash", authenticated=False)
+    assert anonymous.get("/raise-dispute", follow_redirects=False).status_code == 303
+    assert anonymous.post("/raise-dispute/D-0019", follow_redirects=False).status_code == 303
+
+
+def test_shopdash_reports_unreachable_payport_and_keeps_the_dispute(site_client) -> None:
+    shop = site_client("shopdash")
+    _reset_held(shop, ["D-0019"])
+    shop.app.state.settings.payport_internal_url = "http://127.0.0.1:9"  # nothing listens here
+    assert shop.post("/raise-dispute/D-0019").status_code == 502
+    assert "O-00019" in shop.get("/raise-dispute").text  # still waiting; nothing was lost
+
+
+def test_hold_back_ignores_unknown_ids_and_other_sites(site_client) -> None:
+    pay = site_client("payport")
+    _reset_held(pay, ["D-0019", "D-NOPE"])
+    assert pay.get("/admin/state", headers=ADMIN).json()["disputes"]  # the others are listed
+    tracker = site_client("parceltrack")
+    _reset_held(tracker, ["D-0019"])  # accepted, ignored: ParcelTrack never hides anything
+    assert tracker.get("/track").status_code == 200
+
+
+@pytest.fixture
+def viewer_payport(tmp_path: Path):
+    """PayPort with a read-only person login next to the integration (merchant) login."""
+    settings = Settings(
+        _env_file=None,
+        site_admin_token=ADMIN["X-Admin-Token"],
+        payport_user="merchant@unit.example",
+        payport_pass="unit-pay-password",
+        payport_viewer_user="viewer@unit.example",
+        payport_viewer_pass="unit-viewer-password",
+    )
+    app = create_app("payport", database_dir=tmp_path, settings=settings)
+
+    def make(user: str, password: str) -> TestClient:
+        client = TestClient(app)
+        client.post(
+            "/admin/reset", headers=ADMIN, json={"scenario_file": "dev.json", "layout": "a"}
+        )
+        client.post("/login", data={"username": user, "password": password})
+        return client
+
+    return make
+
+
+def test_read_only_login_can_view_but_not_respond(viewer_payport) -> None:
+    viewer = viewer_payport("viewer@unit.example", "unit-viewer-password")
+    page = viewer.get("/disputes/D-0019")
+    assert page.status_code == 200 and "D-0019" in page.text
+    assert "sent by DisputeDesk" in page.text and 'name="decision"' not in page.text
+    refused = viewer.post("/disputes/D-0019/respond", data={"decision": "accept"})
+    assert refused.status_code == 403
+    assert "D-0019" not in viewer.get("/disputes?status=accepted").text  # nothing was recorded
+
+
+def test_integration_login_can_still_respond(viewer_payport) -> None:
+    merchant = viewer_payport("merchant@unit.example", "unit-pay-password")
+    assert 'name="decision"' in merchant.get("/disputes/D-0019").text
+    done = merchant.post(
+        "/disputes/D-0019/respond", data={"decision": "accept"}, follow_redirects=False
+    )
+    assert done.status_code == 303
+
+
+def test_wrong_viewer_password_is_refused_and_unconfigured_viewer_does_not_exist(
+    viewer_payport, site_client
+) -> None:
+    wrong = viewer_payport("viewer@unit.example", "wrong")
+    assert wrong.get("/disputes", follow_redirects=False).status_code == 303  # not logged in
+    plain = site_client("payport", authenticated=False)  # no viewer configured in this app
+    plain.post(
+        "/login", data={"username": "viewer@unit.example", "password": "unit-viewer-password"}
+    )
+    assert plain.get("/disputes", follow_redirects=False).status_code == 303

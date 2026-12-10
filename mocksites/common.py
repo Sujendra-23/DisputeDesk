@@ -6,7 +6,7 @@ import json
 import secrets
 import sqlite3
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,7 +16,7 @@ import httpx
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent
@@ -33,9 +33,15 @@ class SiteSettings(BaseSettings):
     shopdash_pass: SecretStr = SecretStr("change-me")
     payport_user: str = "merchant@demo.shop"
     payport_pass: SecretStr = SecretStr("change-me")
+    # Optional read-only PayPort login for people: it can look but cannot respond to a dispute.
+    # Responses come only from the integration login above (DisputeDesk, after approval).
+    payport_viewer_user: str = ""
+    payport_viewer_pass: SecretStr = SecretStr("")
     shopdash_url: str = "http://localhost:8101"
     parceltrack_url: str = "http://localhost:8102"
     payport_url: str = "http://localhost:8103"
+    # How ShopDash reaches PayPort from inside its own container (localhost would be itself).
+    payport_internal_url: str = "http://payport:8103"
 
 
 class ResetRequest(BaseModel):
@@ -43,6 +49,8 @@ class ResetRequest(BaseModel):
 
     scenario_file: Literal["dev.json", "test.json", "attacks.json"]
     layout: Literal["a", "b"] = "a"
+    # Demo only: disputes PayPort hides until someone raises them (empty = all are live).
+    hold_back: list[str] = Field(default_factory=list, max_length=60)
 
 
 class SiteStore:
@@ -78,8 +86,10 @@ class SiteStore:
         finally:
             connection.close()
 
-    def reset(self, scenario_file: str, layout: str) -> int:
+    def reset(self, scenario_file: str, layout: str, hold_back: Iterable[str] = ()) -> int:
         cases = json.loads((SCENARIOS / scenario_file).read_text(encoding="utf-8"))
+        known = {case["dispute"]["dispute_id"] for case in cases}
+        held = sorted(set(hold_back) & known)
         with self.connect() as connection:
             connection.execute("DELETE FROM refunds")
             connection.execute("DELETE FROM responses")
@@ -90,9 +100,29 @@ class SiteStore:
             )
             connection.executemany(
                 "INSERT OR REPLACE INTO metadata VALUES (?, ?)",
-                [("layout", layout), ("scenario_file", scenario_file)],
+                [
+                    ("layout", layout),
+                    ("scenario_file", scenario_file),
+                    ("held_back", json.dumps(held)),
+                ],
             )
         return len(cases)
+
+    def held_back(self) -> set[str]:
+        """Dispute ids not yet raised; always empty unless a demo reset asked to hold some back."""
+        return set(json.loads(self.metadata("held_back", "[]")))
+
+    def raise_dispute(self, dispute_id: str) -> None:
+        """Make a held-back dispute visible in PayPort; raises KeyError if it is not held back."""
+        held = self.held_back()
+        if dispute_id not in held:
+            raise KeyError(dispute_id)
+        held.discard(dispute_id)
+        with self.connect() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO metadata VALUES ('held_back', ?)",
+                (json.dumps(sorted(held)),),
+            )
 
     def cases(self) -> list[dict[str, Any]]:
         with self.connect() as connection:
@@ -157,6 +187,14 @@ def require_login(request: Request) -> None:
         raise HTTPException(303, headers={"Location": "/login"})
 
 
+def require_responder(request: Request) -> None:
+    """Only the integration login may answer a dispute; the read-only login may not."""
+    if request.session.get("role", "merchant") == "viewer":
+        raise HTTPException(
+            403, "Responses are sent by DisputeDesk after the merchant approves them."
+        )
+
+
 def render(request: Request, template_name: str, **context: Any) -> HTMLResponse:
     site = request.app.state.site
     layout = request.app.state.store.metadata("layout", "a")
@@ -167,6 +205,7 @@ def render(request: Request, template_name: str, **context: Any) -> HTMLResponse
         context={
             "site": site,
             "layout": layout,
+            "role": request.session.get("role", "merchant"),
             "base_template": f"{site}/{layout}/base.html",
             **context,
         },
@@ -180,31 +219,43 @@ def login_page(request: Request, error: str = "") -> HTMLResponse:
 async def login(request: Request) -> HTMLResponse | RedirectResponse:
     form = await request.form()
     settings, site = request.app.state.settings, request.app.state.site
-    username = getattr(settings, f"{site}_user")
-    password = getattr(settings, f"{site}_pass").get_secret_value()
-    if not hmac.compare_digest(
-        str(form.get("username", "")).encode(), username.encode()
-    ) or not hmac.compare_digest(str(form.get("password", "")).encode(), password.encode()):
+    given = (str(form.get("username", "")), str(form.get("password", "")))
+    accounts = [(getattr(settings, f"{site}_user"), getattr(settings, f"{site}_pass"), "merchant")]
+    if site == "payport" and settings.payport_viewer_user and settings.payport_viewer_pass:
+        accounts.append((settings.payport_viewer_user, settings.payport_viewer_pass, "viewer"))
+    role = next(
+        (
+            name
+            for user, secret, name in accounts
+            if hmac.compare_digest(given[0].encode(), user.encode())
+            and hmac.compare_digest(given[1].encode(), secret.get_secret_value().encode())
+        ),
+        None,
+    )
+    if role is None:
         response = login_page(request, "Email or password is incorrect. Please try again.")
         response.status_code = 401
         return response
     request.session.clear()
     request.session["authenticated"] = True
+    request.session["role"] = role
     return RedirectResponse("/orders" if site == "shopdash" else "/disputes", status_code=303)
 
 
 def case_for_dispute(request: Request, dispute_id: str) -> dict[str, Any]:
+    held = request.app.state.store.held_back()
     for case in request.app.state.store.cases():
-        if case["dispute"]["dispute_id"] == dispute_id:
+        if case["dispute"]["dispute_id"] == dispute_id and dispute_id not in held:
             return case
     raise HTTPException(404, "Dispute not found")
 
 
 def public_disputes(store: SiteStore) -> list[dict[str, Any]]:
-    responses = store.responses()
+    responses, held = store.responses(), store.held_back()
     return [
         {**case["dispute"], **responses.get(case["dispute"]["dispute_id"], {})}
         for case in store.cases()
+        if case["dispute"]["dispute_id"] not in held
     ]
 
 

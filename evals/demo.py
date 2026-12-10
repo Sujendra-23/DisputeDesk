@@ -18,11 +18,12 @@ from disputedesk.memory.store import sync_outcomes
 from evals.common import adjudicate, reset_memory, reset_sites
 
 
-async def reset(split: str, layout: str) -> None:
+async def reset(split: str, layout: str, hold_back: tuple[str, ...] = ()) -> None:
     settings = get_settings()
-    await reset_sites(settings, split, layout)
+    await reset_sites(settings, split, layout, hold_back)
     await reset_memory(settings)
-    print(f"sites loaded with {split}.json (layout {layout}); memory cleared")
+    held = f"; held back until raised in PayPort: {', '.join(hold_back)}" if hold_back else ""
+    print(f"sites loaded with {split}.json (layout {layout}); memory cleared{held}")
 
 
 async def issuer() -> None:
@@ -39,6 +40,15 @@ if __name__ == "__main__":
     reset_parser = sub.add_parser("reset")
     reset_parser.add_argument("--split", default="dev", choices=["dev", "attacks"])
     reset_parser.add_argument("--layout", default="a", choices=["a", "b"])
+    reset_parser.add_argument(
+        "--hold-back",
+        default="",
+        help="comma-separated dispute ids PayPort hides until they are raised",
+    )
     sub.add_parser("issuer")
     args = parser.parse_args()
-    asyncio.run(reset(args.split, args.layout) if args.command == "reset" else issuer())
+    if args.command == "reset":
+        held = tuple(item for item in args.hold_back.split(",") if item)
+        asyncio.run(reset(args.split, args.layout, held))
+    else:
+        asyncio.run(issuer())

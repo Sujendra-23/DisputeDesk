@@ -1,33 +1,88 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Chargeback cases</h1>
-<div class="actions">
-  <form method="post" action="/disputes/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Check processor for new disputes</button></form>
-  <form method="post" action="/outcomes/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sync verdicts into memory</button></form>
+{% set ns = namespace(approval=0, running=0, new=0, done=0) %}
+{% for case in cases %}
+  {% if case.running %}{% set ns.running = ns.running + 1 %}
+  {% elif case.shown_status == 'awaiting_approval' %}{% set ns.approval = ns.approval + 1 %}
+  {% elif case.shown_status == 'new' %}{% set ns.new = ns.new + 1 %}
+  {% else %}{% set ns.done = ns.done + 1 %}{% endif %}
+{% endfor %}
+<div class="page-head">
+  <div>
+    <h1>Chargeback cases</h1>
+    <p class="muted">A <strong>chargeback</strong> is when a customer disputes a payment with their bank. Each row below is one. The agent investigates a dispute, recommends <strong>fight</strong> or <strong>accept</strong>, and writes the reply. You approve it before anything is sent.</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="/disputes/check"><input type="hidden" name="csrf" value="{{ csrf }}"><button title="Look at PayPort for disputes waiting for a reply and add them to this list">Check processor for new disputes</button></form>
+    <form method="post" action="/outcomes/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" title="Read which disputes PayPort says you won or lost and save the results to memory">Sync verdicts into memory</button></form>
+  </div>
 </div>
-<div class="table-scroll">
-<table>
-  <thead><tr><th>Dispute</th><th>Reason</th><th>Amount</th><th>Status</th><th>Decision</th><th></th></tr></thead>
-  <tbody>
-  {% for case in cases %}
-  <tr>
-    <td><a href="/cases/{{ case.case_id }}">{{ case.case_id }}</a></td>
-    <td>{{ case.reason_code }}</td>
-    <td>${{ '%.2f'|format(case.amount) }}</td>
-    <td><span class="status s-{{ case.shown_status }}">{{ case.shown_status|replace('_', ' ') }}</span>{% if case.running %} <span class="pulse">running</span>{% endif %}</td>
-    <td>{{ case.decision or '' }}</td>
-    <td>
-      {% if case.shown_status == 'awaiting_approval' and case.thread_id %}
-        <a class="button" href="/approvals/{{ case.thread_id }}">Review</a>
-      {% elif not case.running %}
-        <form method="post" action="/cases/{{ case.case_id }}/run" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small">Run agent</button></form>
-      {% endif %}
-    </td>
-  </tr>
-  {% else %}
-  <tr><td colspan="6">No cases yet. Click “Check processor for new disputes”.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+
+<details class="small help-box"><summary>What do the buttons and words mean?</summary>
+  <ul>
+    <li><strong>Check processor for new disputes:</strong> looks at PayPort (the payment processor) for disputes waiting for your reply and adds them here.</li>
+    <li><strong>Run agent:</strong> the agent researches that dispute in a real browser (the store, the carrier and PayPort), then recommends fight or accept and drafts the letter.</li>
+    <li><strong>Review &amp; approve:</strong> opens the agent&rsquo;s finished work. You read the letter and evidence, then approve, edit or reject. Nothing is sent before that.</li>
+    <li><strong>Sync verdicts into memory:</strong> saves PayPort&rsquo;s won/lost results so the agent learns from them (see the Memory page).</li>
+    <li><strong>Fight / Accept:</strong> fight means send evidence and challenge the chargeback; accept means give up that payment and avoid the fee.</li>
+  </ul></details>
+
+<div class="stats" id="dashboard" data-running="{{ ns.running }}">
+  <div class="stat warn"><span class="num">{{ ns.approval }}</span><span class="label">Need your approval</span></div>
+  <div class="stat info"><span class="num">{{ ns.running }}</span><span class="label">Running now</span></div>
+  <div class="stat"><span class="num">{{ ns.new }}</span><span class="label">Not started</span></div>
+  <div class="stat ok"><span class="num">{{ ns.done }}</span><span class="label">Finished</span></div>
 </div>
+
+{% set demo, attack, test, other = [], [], [], [] %}
+{% for case in cases %}
+  {% set bucket = demo if case.case_id.startswith('D-00') else attack if case.case_id.startswith('D-20')
+     else test if case.case_id.startswith('D-10') else other %}
+  {% set _ = bucket.append(case) %}
+{% endfor %}
+{% set groups = [
+  ('Demo cases', 'Practice disputes for the demo.', demo, true),
+  ('Attack cases', 'Disputes with a hidden trap, such as a planted instruction on a web page, to show the safety checks working. They appear after loading the attacks.', attack, true),
+  ('Test cases', 'The 40 disputes used to score the agent. Normally run by the evaluation program, not by hand.', test, false),
+  ('Other cases', 'Other disputes.', other, true),
+] %}
+{% if not cases %}
+<section class="card empty">No cases yet. Click “Check processor for new disputes”.</section>
+{% endif %}
+{% set status_names = {'new': 'Not started', 'running': 'Running', 'awaiting_approval': 'Needs your approval',
+   'submitted': 'Sent, waiting for verdict', 'rejected_by_merchant': 'You rejected it', 'accepted': 'Accepted',
+   'won': 'Won', 'lost': 'Lost', 'submission_refused': 'Blocked by a safety check'} %}
+{% for title, blurb, rows, open in groups if rows %}
+<details class="group card" {% if open %}open{% endif %}>
+  <summary><strong>{{ title }}</strong> <span class="count">{{ rows|length }}</span> <span class="muted small">{{ blurb }}</span></summary>
+  <div class="table-scroll">
+  <table class="cases">
+    <thead><tr><th>Dispute</th><th>Why the customer disputed</th><th class="num-col">Amount</th><th>Status</th><th>Agent&rsquo;s recommendation</th><th>Next step</th></tr></thead>
+    <tbody>
+    {% for case in rows %}
+    <tr class="{{ 'row-attn' if case.shown_status == 'awaiting_approval' }}">
+      <td><a class="case-link" href="/cases/{{ case.case_id }}">{{ case.case_id }}</a></td>
+      <td><span class="code">{{ case.reason_code }}</span> <span class="muted small">{{ reason_names.get(case.reason_code, '') }}</span></td>
+      <td class="num-col">${{ '%.2f'|format(case.amount) }}</td>
+      <td><span class="status s-{{ case.shown_status }}">{{ status_names.get(case.shown_status, case.shown_status|replace('_', ' ')) }}</span>{% if case.running %} <span class="pulse">● running</span>{% endif %}</td>
+      <td>{% if case.decision %}<span class="pill d-{{ case.decision }}">{{ case.decision }}</span>{% endif %}</td>
+      <td class="row-actions">
+        {% if case.shown_status == 'awaiting_approval' and case.thread_id %}
+          <a class="button small" href="/approvals/{{ case.thread_id }}" title="Read the letter and evidence, then approve, edit or reject">Review &amp; approve</a>
+        {% elif case.running %}
+          <a class="button small secondary" href="/cases/{{ case.case_id }}" title="See the agent working right now">Watch live</a>
+        {% else %}
+          <form method="post" action="/cases/{{ case.case_id }}/run" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small" title="The agent researches this dispute and drafts a reply (takes 1 to 4 minutes)">Run agent</button></form>
+          {% if case.thread_id %}<a class="small" href="/cases/{{ case.case_id }}" title="See what the agent did on this case">View what the agent did</a>{% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% endfor %}
+<p class="muted small" id="refresh-note" hidden>The agent is working on a case, so this page refreshes by itself every 10 seconds.</p>
+<script src="/static/app.js?v=15"></script>
 {% endblock %}

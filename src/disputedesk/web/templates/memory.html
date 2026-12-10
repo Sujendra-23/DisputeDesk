@@ -1,10 +1,66 @@
 {% extends "base.html" %}
 {% block title %}Memory · DisputeDesk{% endblock %}
 {% block content %}
-<h1>Long-term memory</h1>
-{% if message %}<p class="notice">{{ message }}</p>{% endif %}
+{% set reason_names = {'10.4': 'Fraud (card not present)', '13.1': 'Merchandise not received', '13.3': 'Not as described',
+   '12.6.1': 'Duplicate processing', '13.2': 'Cancelled recurring payment'} %}
+{% set table_names = {'cases': 'Case record', 'case_outcomes': 'Verdict (won/lost)', 'customer_profiles': 'Customer history',
+   'merchant_prefs': 'Your preference'} %}
+{% set source_names = {'verified_evidence': 'Agent, from a page it verified', 'portal_outcome': 'PayPort verdict',
+   'merchant_ui': 'You, on this page'} %}
+
+<div class="page-head">
+  <div>
+    <h1>Memory: what the agent has learned</h1>
+    <p class="muted">DisputeDesk remembers the results of past cases so it gets smarter on the next similar one. Below is everything it remembers, in plain words.</p>
+  </div>
+</div>
+{% if message %}<p class="notice card">{{ message }}</p>{% endif %}
+
+<ol class="howto small">
+  <li><strong>1</strong> The agent handles a case and you approve it</li>
+  <li><strong>2</strong> PayPort later rules: <em>won</em> or <em>lost</em></li>
+  <li><strong>3</strong> Memory saves that result</li>
+  <li><strong>4</strong> On the next similar case, the agent uses it</li>
+</ol>
+
 <section class="card">
-  <h2>Merchant preferences</h2>
+  <h2>Bring in new results</h2>
+  <p class="small muted" style="margin-top:0">Reads which disputes PayPort says you won or lost and saves them below. Do this after PayPort has ruled on cases. Cases you only just submitted have no result yet, so nothing new may appear.</p>
+  <form method="post" action="/outcomes/sync" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sync verdicts into memory</button></form>
+</section>
+
+<section class="card">
+  <h2>1 · What the agent has learned from past results</h2>
+  <p class="small muted" style="margin-top:0">The agent keeps score for each <em>kind</em> of case. If it has fought a kind of case at least 3 times and won 25% or less, it stops fighting that kind and accepts instead, so you do not pay fees on cases you tend to lose. You still approve every case.</p>
+  {% for line in memory.lessons %}
+    {% set parts = line.rsplit(': ', 1) %}
+    {% set facts = {} %}
+    {% for f in parts[0].split(', ') %}{% set kv = f.split('=', 1) %}{% if facts.update({kv[0]: kv[1]}) %}{% endif %}{% endfor %}
+    {% set nums = parts[1].split(', ') if parts|length > 1 else [] %}
+    {% set tried = (nums[0].split(' ')[1] if nums|length > 1 else '0')|int %}
+    {% set won = (nums[1].split(' ')[1] if nums|length > 1 else '0')|int %}
+    {% set losing = tried >= 3 and won * 4 <= tried %}
+    <div class="lesson {{ 'losing' if losing }}">
+      <div class="lesson-sentence">
+        <strong>{{ reason_names.get(facts.get('reason_code'), 'Case type ' ~ facts.get('reason_code', '?')) }}</strong>{% if facts.get('amount_bucket') %},
+        {{ '$250 or more' if facts.get('amount_bucket') == '≥250' else 'under $250' }}{% endif %}{% if 'has_signature' in facts %},
+        {{ 'with a delivery signature' if facts.get('has_signature') == 'True' else 'no delivery signature' }}{% endif %}
+      </div>
+      <div class="lesson-result">The agent challenged this kind of case <strong>{{ tried }}</strong> time(s) and won <strong>{{ won }}</strong>.</div>
+      <div class="lesson-action">
+        {% if losing %}➜ <strong>So the agent now accepts this kind of case instead of fighting it.</strong>
+        {% else %}➜ Not enough losses to change anything. The agent still fights this kind of case.{% endif %}
+      </div>
+      <details class="small muted"><summary>Technical details</summary>{% for f in parts[0].split(', ') %}<span class="chip">{{ f }}</span>{% endfor %}</details>
+    </div>
+  {% else %}
+    <p class="muted">Nothing learned yet. Results appear here after PayPort rules on cases you submitted, then you click “Sync verdicts into memory” above.</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>2 · Merchant preferences (your own settings)</h2>
+  <p class="small muted" style="margin-top:0">A rule you set yourself. Right now there is one: below what amount is it not worth fighting a chargeback? Set it to <strong>0</strong> to turn it off.</p>
   <form method="post" action="/memory/preferences">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Accept automatically below this amount ($)
@@ -12,27 +68,32 @@
     </label>
     <button>Save</button>
   </form>
-  <p class="muted small">Only this page (the merchant) can change preferences. Cases still require your approval.</p>
+  <p class="small muted"><strong>Example:</strong> set to 100, and a $79 dispute is accepted without a fight. A $119 dispute follows the normal rules. <strong>Accepted</strong> here means the agent&rsquo;s recommendation. Every case still stops for your approval, and only you can change this setting.</p>
 </section>
+
 <section class="card">
-  <h2>Lessons learned from verdicts</h2>
-  <ul>{% for line in memory.lessons %}<li>{{ line }}</li>{% else %}<li class="muted">No verdicts recorded yet. Use “Sync verdicts into memory” on the Cases page.</li>{% endfor %}</ul>
-  <p class="muted small">A pattern challenged at least 3 times with a win rate of 25% or less is accepted automatically (still sent to you for approval).</p>
-</section>
-<section class="card">
-  <h2>Customer history</h2>
+  <h2>3 · Customers it has seen before</h2>
+  <p class="small muted" style="margin-top:0">How many disputes each customer has had with you, and how many of those the customer lost. Names and emails are never stored: each customer appears only as a scrambled code.</p>
   <div class="table-scroll"><table>
-    <thead><tr><th>Customer (pseudonymous key)</th><th>Disputes</th><th>Lost by customer</th><th>Last</th></tr></thead>
+    <thead><tr><th>Customer (scrambled code)</th><th>Disputes</th><th>Lost by the customer</th><th>Most recent</th></tr></thead>
     <tbody>{% for c in memory.customers %}<tr><td><code>{{ c.customer_key[:12] }}…</code></td><td>{{ c.disputes_total }}</td><td>{{ c.disputes_lost_by_customer }}</td><td>{{ c.last_dispute_at.strftime('%Y-%m-%d') if c.last_dispute_at else '' }}</td></tr>
-    {% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}</tbody>
+    {% else %}<tr><td colspan="4" class="muted">No customers yet.</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
+
 <section class="card">
-  <h2>Memory audit log (latest 30 writes)</h2>
+  <h2>4 · Everything saved to memory</h2>
+  <p class="small muted" style="margin-top:0">A record of every save, and who made it. Memory only accepts short facts from PayPort, from the agent&rsquo;s verified pages, or from you. Anything else is refused (✕), so a note planted on a web page can never teach the agent.</p>
+  {% macro audit_rows(rows) %}{% for a in rows %}<tr class="{{ 'rejected' if not a.accepted }}"><td class="nowrap">{{ a.ts.strftime('%b %d, %H:%M') }}</td><td>{{ table_names.get(a.table_name, a.table_name) }}</td><td><code>{{ a.key[:16] }}</code></td><td>{{ source_names.get(a.source, a.source) }}</td><td>{% if a.accepted %}<span class="ok">✓ saved</span>{% else %}<span class="refused">✕ refused</span> {{ a.reason }}{% endif %}</td></tr>{% endfor %}{% endmacro %}
   <div class="table-scroll"><table>
-    <thead><tr><th>Time</th><th>Table</th><th>Key</th><th>Source</th><th>Result</th></tr></thead>
-    <tbody>{% for a in memory.audit %}<tr class="{{ 'rejected' if not a.accepted }}"><td>{{ a.ts.strftime('%m-%d %H:%M:%S') }}</td><td>{{ a.table_name }}</td><td><code>{{ a.key[:16] }}</code></td><td>{{ a.source }}</td><td>{{ a.reason }}</td></tr>
-    {% else %}<tr><td colspan="5" class="muted">No writes yet.</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>When</th><th>What was saved</th><th>For</th><th>Who saved it</th><th>Result</th></tr></thead>
+    <tbody>{{ audit_rows(memory.audit[:8]) }}
+    {% if not memory.audit %}<tr><td colspan="5" class="muted">Nothing saved yet.</td></tr>{% endif %}</tbody>
   </table></div>
+  {% if memory.audit|length > 8 %}
+  <details style="margin-top:.5rem"><summary class="small">Show the other {{ memory.audit|length - 8 }} entries</summary>
+    <div class="table-scroll"><table><tbody>{{ audit_rows(memory.audit[8:]) }}</tbody></table></div>
+  </details>
+  {% endif %}
 </section>
 {% endblock %}

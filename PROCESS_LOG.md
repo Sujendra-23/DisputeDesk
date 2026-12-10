@@ -15,7 +15,7 @@ reviewed by me. Code adapted from documentation is marked `# Adapted from <URL>`
 LangGraph, Playwright, psycopg, Starlette, FastAPI, Caddy, Docker and OpenAI pricing.
 
 **Verification narrative.**
-- 362 offline tests, plus Postgres and browser integration tests.
+- 382 offline tests, plus Postgres and browser integration tests.
 - Real runs at every phase, manual testing on the live deployment, and 15 letters graded by hand to calibrate the judge.
 - Testing caught real bugs: opening the wrong order, the model mis-ticking form checkboxes (now code fills the form), a judge missing the dispute record, and "No signature required" read as a signature.
 
