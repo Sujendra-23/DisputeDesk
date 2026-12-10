@@ -377,7 +377,8 @@
         view.finished = true;
         feed(event, "Run finished: " + String(p.status || "done").replace(/_/g, " "), "good");
         setStage("submit", true);
-        now("Finished: " + String(p.status || "done").replace(/_/g, " "), false, ""); break;
+        now("Finished: " + String(p.status || "done").replace(/_/g, " ") +
+          (view.confirmation ? " · PayPort confirmation " + view.confirmation : ""), false, ""); break;
       case "budget.exhausted":
       case "run.failed":
       case "intake.failed":
@@ -506,8 +507,13 @@
         $("approve-link").hidden = false;
         break;
       case "approval.resolved": setStatus("approved (" + p.action + "), submitting…"); $("approve-link").hidden = true; break;
-      case "submit.confirmed": setStatus("submitted · confirmation " + p.confirmation); break;
-      case "record.completed": if (p.status) setStatus(p.status.replace(/_/g, " ")); break;
+      case "submit.confirmed":
+        view.confirmation = p.confirmation;
+        setStatus("submitted · confirmation " + p.confirmation); break;
+      case "record.completed":
+        // Keep the processor's confirmation number visible after the run finishes.
+        if (p.status) setStatus(p.status.replace(/_/g, " ") + (view.confirmation ? " · confirmation " + view.confirmation : ""));
+        break;
       case "budget.exhausted": setStatus("stopped: budget exhausted"); break;
       case "run.failed": setStatus("failed (" + p.reason + ")"); break;
       case "intake.failed": setStatus("intake failed"); break;
