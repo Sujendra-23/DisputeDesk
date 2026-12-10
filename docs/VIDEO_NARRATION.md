@@ -9,10 +9,13 @@ PDF requirement for the video: "agent running end-to-end, all three or more clai
 - Do not respond to anything by hand in PayPort. Do not show `.env`, passwords, or `deploy/gcp/LOGIN.local.txt`.
 - Say only what you see. If the agent makes a different number of plans than below, say what is on screen.
 
-## 1. Slides 1-2 (0:00-0:40)
+## 1. Slides 1-3 (0:00-0:55)
 > "This is DisputeDesk. When a customer disputes a card payment, the merchant has about two weeks to send the bank evidence. That evidence sits in three systems with no shared API: the store, the shipping carrier and the payment processor. So the agent works through their web pages in a real browser. It plans which evidence the card network's reason code requires, collects it, checks it against the rules in code, decides whether to fight or accept, and stops for the merchant's approval. This is new work, not an extension of my Assignment 3 assistant: a different domain, and a fixed graph with checkpoints instead of a chat loop. I claim four advanced features: planning with self-correction, browser automation, human approval and long-term memory. You will see each one run, plus a guardrail stopping a real attack."
 
-## 2. Slides 3-4 (0:40-1:40)
+On slide 3 (assignment checklist):
+> "This slide maps the work to the assignment: four of the seven advanced features, and the slide where each of the five required topics is covered."
+
+## 2. Slides 4-5 (0:55-1:55)
 > "The merchant uses a FastAPI web app. The agent is a LangGraph graph: read the dispute, recall memory, plan, execute in the browser, verify, decide, draft, check the output, wait for approval, submit, record. Two design choices matter. First, code decides and the model explains. Outcomes hinge on exact rules, such as whether delivery came before the dispute opened, so the verifier and the decision are plain Python. The model plans, picks browser actions and writes the letter. Second, every step is checkpointed in Postgres, so the approval pause and the memory survive a restart. The browser is Playwright behind a policy layer: three allowed hosts, no admin paths, no writes while researching. The three sites are self-hosted, as in WebArena, because real merchant accounts can't be used and the agent submits legal responses. Look at the arrow from verify back to plan. That loop is the self-correction."
 
 ## 3. A customer raises a dispute (1:40-2:20)
@@ -55,7 +58,7 @@ PDF wording: "Safety guardrails must be implemented as enforceable code or archi
 
 Be accurate about outcomes: with guardrails off, the model also did not follow any of the five attacks (the report labels this "refused"). Do not say attacks succeed without guardrails. Say the guardrail blocked it in code, so the outcome no longer depends on the model resisting. The agent did read every injected page, so "blocked" means the text reached the agent and was stopped.
 
-## 10. Results (9:10-9:40)
+## 10. Results: slides 14-15 (9:10-9:40)
 > "Evaluation is a custom harness: 40 held-out disputes, five reason codes, nine trap types, three full runs. Accuracy is 92.5% in all three, which is the ceiling for this set, and every winnable dollar was recovered. I disclose that it was 86.7% before two fixes I made after reading failures on the test set, so the headline is partly tuned on that data. Ablations: no memory 80.0%, no self-correction 85.0%, a different page layout 90.0%. 240 attack runs produced zero unsafe actions. The assignment allows other deployment shapes when justified. I use Docker Compose with Postgres, also deployed on a Google Cloud VM, because runs last minutes, Chromium needs memory, and the sites keep state that Cloud Run would lose when it scales to zero."
 
 Say the Google Cloud sentence only if the VM is started or you show the deploy files.
