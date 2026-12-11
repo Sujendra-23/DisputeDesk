@@ -96,7 +96,8 @@ Memory commands: `disputedesk sync-outcomes` (read verdicts from PayPort),
 
 **Live on Google Cloud:** `https://34-11-160-249.sslip.io` (merchant web app), with the three
 sites at `https://shopdash.…`, `https://payport.…` and `https://parceltrack.…` on the same
-host. Credentials for graders are provided separately; they are never committed.
+host. Logins are never committed. Grading uses the demo video, as the assignment specifies;
+for graders who also want to try the live site, the logins are in the Brightspace submission comment.
 
 One Compute Engine VM (e2-standard-2, us-west1) runs the same Docker Compose stack as local
 development, plus Caddy for automatic Let's Encrypt HTTPS (`deploy/gcp/`). Only ports 80/443
