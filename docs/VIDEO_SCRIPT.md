@@ -1,6 +1,6 @@
 # Demo video: timeline and narration
 
-Final video: `DisputeDesk_demo_final_named.mp4`, 9:53, 1920×1080. Narration recorded by the student
+Final video: `CSCI - 599_Final Project Recording.mp4`, 9:53, 1920×1080. Narration recorded by the student
 from this script; the spoken wording varies slightly in places. Sped-up segments are announced in the narration.
 
 ## Timeline
