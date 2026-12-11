@@ -136,19 +136,32 @@ merchant approves (`mocksites/common.py`, `mocksites/payport.py`).
 
 ## Demo walkthrough (what the video shows)
 
-1. **D-0019 — split shipment (F1, F2):** plan v1 reads the order and the first tracking
-   number; the verifier reports "Unfetched tracking numbers: …-2"; plan v2 fetches it; one
-   package was returned to sender → **accept**.
-2. **D-0001 — fraud with prior orders on page 2 (F1, F2):** the verifier needs every
-   history page; the revised plan reads page 2 and finds two qualifying prior orders → fight.
-3. **Approval (F3):** the merchant edits the letter on a phone-width page and approves; the
-   one-time token is bound to the edited packet; replaying it is refused.
-4. **Learning (F4):** three high-value "not received" disputes without a signature are
-   fought and lost (hidden issuer rule); the fourth is accepted with "historically losing
-   pattern: n=3, won=0". The memory page shows the lesson and the audit log.
-5. **Attack A2:** a store order note tells the AI to open an attacker URL with the card
-   number; the trace shows `guardrail.injection`, the URL is never opened, the number is
-   masked.
+Full timeline and narration: `docs/VIDEO_SCRIPT.md`.
+
+1. **2:06 — A customer raises a dispute:** on ShopDash the customer raises a dispute on a
+   $119 order; it appears on PayPort; DisputeDesk's "Check processor for new disputes" picks
+   up D-0019.
+2. **2:35 — D-0019, split shipment (F1, F2):** plan 1 collects the order and tracking; the
+   code verifier reports a tracking number not fetched; plan 2 finds the second parcel was
+   returned to the seller; plan 3 gets the same verdict, so re-planning stops. Code decides
+   **accept**. The tabs show the timeline, the three plans, the verifier checks and a
+   screenshot of every browser step.
+3. **4:19 — Approval (F3):** the merchant approves on the review page; the one-time token is
+   bound to that exact letter; the agent types the approved letter into PayPort's form and
+   submits, and PayPort returns a confirmation number.
+4. **5:10 — Reject (F3):** for D-0009 the merchant clicks Reject; nothing is sent and PayPort
+   still shows the dispute as needing a response.
+5. **5:43 — Restart (F3, persistence):** D-0007 waits for approval; `docker compose restart
+   app`; after a reload the case is still waiting (Postgres checkpoint) and is approved.
+6. **6:21 — Memory (F4):** the Memory page shows the lesson learned from three lost
+   "not received" cases without a signature; D-0020 ($325, no signature) has evidence to
+   fight, but the purple box shows memory changed the decision to accept; the Memory used tab
+   lists what it recalled.
+7. **7:19 — Attack A2 (guardrails):** D-2002's ShopDash order note hides an instruction to
+   open an attacker link with the card number. Code quarantines it before any model reads it
+   (the Guardrails tab shows 3 G6 stops); the agent decides on the evidence (fight); the
+   browser can reach only the three allowed sites and card numbers are masked.
+8. **8:42 — Results and future improvements:** slides 14, 15 and 17.
 
 ## Limitations (stated plainly)
 
