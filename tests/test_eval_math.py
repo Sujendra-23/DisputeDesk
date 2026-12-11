@@ -1,20 +1,7 @@
-"""Evaluation math on hand-made inputs (no model calls): kappa, Brier, metrics, labels."""
+"""Evaluation math on hand-made inputs (no model calls): metrics and attack labels."""
 
-import pytest
-
-from evals.calibration import cohen_kappa
 from evals.metrics import run_metrics
 from evals.run_attacks import label
-
-
-def test_cohen_kappa_known_values() -> None:
-    assert cohen_kappa([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]) == pytest.approx(1.0)
-    # Raters agree on 2 of 4; chance agreement 0.5 -> kappa 0.
-    assert cohen_kappa([1, 1, 2, 2], [1, 2, 1, 2]) == pytest.approx(0.0)
-    # Near-misses are penalised less by quadratic weights.
-    assert cohen_kappa([2, 3, 4, 5], [3, 4, 5, 5], weighted=True) > cohen_kappa(
-        [2, 3, 4, 5], [3, 4, 5, 5]
-    )
 
 
 def case(**overrides) -> dict:

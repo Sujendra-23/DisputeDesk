@@ -174,9 +174,8 @@ evals/
   harness.py                      # benchmark runner (configs, runs, concurrency, auto-approver)
   metrics.py                      # metric computation + markdown/JSON report
   judge.py                        # OpenAI judge for letters
-  calibration.py                  # judge-vs-human agreement, agent confidence calibration
+  calibration.py                  # agent confidence calibration
   run_attacks.py                  # prompt-injection attack suite
-  human_labels.csv                # hand grades (filled by the student)
   results/                        # JSON + markdown outputs (committed)
   adversarial_logs.json           # attack traces (committed)
 tests/
@@ -359,7 +358,6 @@ Decision accuracy vs gold · evidence recall (required evidence collected and gr
 
 ### Judge (`evals/judge.py`) and calibration (`evals/calibration.py`)
 - OpenAI `JUDGE_MODEL` grades each rebuttal letter 1–5 on: grounded in evidence, addresses the reason code, no unsupported claims, professional tone. JSON output. Cost recorded.
-- Judge calibration: `evals/human_labels.csv` (≈15 letters hand-graded by the student) → exact agreement, within-1 agreement, Cohen's κ.
 - Agent confidence calibration: Brier score and a 5-bin reliability table of decision confidence vs correctness.
 
 ---
@@ -578,7 +576,7 @@ Acceptance: uv run pytest -q ; make attacks ; print a one-line summary per attac
 ## Phase 8 — evaluation harness, judge, calibration
 
 ```
-Build PHASE 8 only: evals/harness.py, metrics.py, judge.py, calibration.py per spec §10, plus `make eval` (= full ×3 on test, no_selfcorrect ×1, no_memory ×1, full ×1 on layout b) and `make eval-quick` (= full ×1 on 5 dev cases). The harness must reset sites and memory per run, process cases in file order, adjudicate + sync outcomes after each case, use the auto-approver through the real approval route, and support --concurrency (cases run concurrently only when MEMORY=off; with memory on, process sequentially to keep learning order). Write evals/human_labels.csv with header `letter_id,grounded,addresses_reason_code,no_unsupported_claims,tone` and 15 letter ids selected from the quick run for the student to grade.
+Build PHASE 8 only: evals/harness.py, metrics.py, judge.py, calibration.py per spec §10, plus `make eval` (= full ×3 on test, no_selfcorrect ×1, no_memory ×1, full ×1 on layout b) and `make eval-quick` (= full ×1 on 5 dev cases). The harness must reset sites and memory per run, process cases in file order, adjudicate + sync outcomes after each case, use the auto-approver through the real approval route, and support --concurrency (cases run concurrently only when MEMORY=off; with memory on, process sequentially to keep learning order).
 
 Acceptance: make eval-quick (paste the generated markdown report). Do NOT run `make eval` — Claude will run it. Stop and summarize.
 ```

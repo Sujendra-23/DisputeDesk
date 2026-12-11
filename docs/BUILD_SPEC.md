@@ -134,9 +134,8 @@ evals/
   harness.py                      # benchmark runner (configs, runs, concurrency, auto-approver)
   metrics.py                      # metric computation + markdown/JSON report
   judge.py                        # OpenAI judge for letters
-  calibration.py                  # judge-vs-human agreement, agent confidence calibration
+  calibration.py                  # agent confidence calibration
   run_attacks.py                  # prompt-injection attack suite
-  human_labels.csv                # hand grades (filled by the student)
   results/                        # JSON + markdown outputs (committed)
   adversarial_logs.json           # attack traces (committed)
 tests/
@@ -323,7 +322,6 @@ Decision accuracy vs gold · evidence recall (required evidence collected and gr
 
 ### Judge (`evals/judge.py`) and calibration (`evals/calibration.py`)
 - OpenAI `JUDGE_MODEL` grades each rebuttal letter 1–5 on: grounded in evidence, addresses the reason code, no unsupported claims, professional tone. JSON output. Cost recorded.
-- Judge calibration: `evals/human_labels.csv` (≈15 letters hand-graded by the student) → exact agreement, within-1 agreement, Cohen's κ.
 - Agent confidence calibration: Brier score and a 5-bin reliability table of decision confidence vs correctness.
 
 ---

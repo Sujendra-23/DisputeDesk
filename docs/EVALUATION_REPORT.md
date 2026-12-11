@@ -182,16 +182,6 @@ the agent read on PayPort. It marked true facts as "unsupported", for example:
 The judge now also receives the PayPort dispute fields (`schemas.Dispute`, never the gold
 label). Both passes are kept so the change is visible.
 
-**Judge calibration against a human:**
-- `evals/human_letters.md` holds 15 letters, 3 per reason code, chosen by a fixed rule (`evals/grading_sheet.py`). They come from the before-the-fix run 1, so they are compared with that run's judge file.
-- The student grades them blind in `evals/human_labels.csv`.
-- `evals/calibration.py` reports exact and within-1 agreement, plus Cohen's κ (unweighted and quadratic).
-
-**Status: waiting for the student's hand grades.** When they are in, run
-`PYTHONPATH=. uv run python -m evals.calibration --judge evals/results/20261205T170232Z_test_full_a_judge.json --results evals/results/20261207T…json` (the four after-fix files)
-and copy `judge_vs_human` from `evals/results/calibration.json` here. Ungraded rows are
-skipped, never guessed.
-
 ## 5. Confidence calibration
 
 Source: `evals/results/calibration.json`, all 238 decided cases across the four after-fix
@@ -315,7 +305,7 @@ cases in 80 min. The whole 240-run benchmark took 11 h 51 min.
 - **Fixes chosen after seeing the test split:** both fixes in §2.1 were designed from test-split failures, then the same test split was re-run. The fixes are generic (no case IDs, no gold labels, no threshold or budget changes) and have unit tests, but the after-fix 92.5% is not a clean held-out number. The before-fix 86.7% is the clean one. A re-run of the dev split after the fix would reduce this risk.
 - **Synthetic data:** the cases, sites and issuer are synthetic. The traps follow published card-network evidence rules, but real issuers are noisier than one deterministic hidden rule.
 - **Small sample:** n = 40 per run, and only 3 repeats of the main config; the ablations ran once each. A 2–3 case difference is within run-to-run variance (before the fix, runs ranged from 33 to 37).
-- **Judge:** a single judge model, one run of letters per benchmark, and scores moved by about 0.5 between benchmarks (§4). Human agreement uses one annotator (the student).
+- **Judge:** a single judge model, one run of letters per benchmark, and scores moved by about 0.5 between benchmarks (§4).
 - **Hand-tuned rules:** the rulebook (`rules.py`) is hand-written. Accuracy partly measures how well the evidence the agent gathered fits those rules.
 
 ## 10. Reproduce
@@ -327,7 +317,7 @@ PYTHONPATH=. uv run python -m evals.harness --split test --runs 1 --config no_me
 PYTHONPATH=. uv run python -m evals.harness --split test --runs 1 --config no_selfcorrect --concurrency 2
 PYTHONPATH=. uv run python -m evals.harness --split test --runs 1 --config full --layout b
 PYTHONPATH=. uv run python -m evals.judge evals/results/<full_a>.json --run 1
-PYTHONPATH=. uv run python -m evals.calibration --judge evals/results/<full_a>_judge.json \
+PYTHONPATH=. uv run python -m evals.calibration \
     --results evals/results/<each test file>.json
 PYTHONPATH=. uv run python evals/run_attacks.py
 ```
