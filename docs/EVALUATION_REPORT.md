@@ -1,5 +1,7 @@
 # DisputeDesk evaluation report
 
+**Sujendra Giri Prasad Bharadwaj** · CSCI 599, Assignment 4 (Final Capstone)
+
 All numbers below come from real runs: NVIDIA NIM Nemotron models, a real Chromium browser
 on the three self-hosted sites, and Postgres. Nothing is stubbed. The raw per-case results
 (decisions, plans, letters, token budgets, guardrail events) are in `evals/results/`. Every

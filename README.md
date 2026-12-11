@@ -1,5 +1,7 @@
 # DisputeDesk — an agent that answers chargebacks for small merchants
 
+**Sujendra Giri Prasad Bharadwaj** · CSCI 599, Assignment 4 (Final Capstone)
+
 When a customer disputes a card payment, the merchant has about two weeks to send the card
 network the *right* evidence for that dispute's reason code, or lose the money and pay a fee.
 Small merchants usually either give up or send the wrong evidence.

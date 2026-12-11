@@ -1,5 +1,7 @@
 # Process log
 
+**Sujendra Giri Prasad Bharadwaj** · CSCI 599, Assignment 4 (Final Capstone)
+
 ## AI tools used
 
 OpenAI Codex built Phases 0–4. Claude Code (Opus 5.5) helped select the project, wrote the build specification, tested every phase, and completed Phase 4 fixes through Phase 9. Claude also simplified the UI, added the customer dispute flow, edited the demo video, and wrote the narration script and cue card. I recorded the narration myself. NVIDIA NIM Nemotron powers the agent, while OpenAI provides rate-limit fallback and evaluation judging.
