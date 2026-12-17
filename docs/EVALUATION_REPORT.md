@@ -18,7 +18,7 @@ table cites its source file.
 | Budget per case | 80 LLM calls, 1,800 s, 3 re-plans |
 | Approval | An auto-approver calls the same `issue_approval` function as the web approval page. Every case still pauses at the LangGraph interrupt, and every submission still passes the G4 token and exact-form check |
 | Verdicts | After each case the issuer adjudicates (`/admin/adjudicate`), then `sync-outcomes` feeds verdicts to memory. With memory on, cases run in file order, sequentially |
-| Runs | full × 3 (layout a); no_memory × 1; no_selfcorrect × 1; full on layout b × 1. Total 240 agent runs, 2026-12-06 12:43 – 2026-12-07 00:34 PST, at commit `307ca25` |
+| Runs | full × 3 (layout a); no_memory × 1; no_selfcorrect × 1; full on layout b × 1. Total 240 agent runs, 2026-12-06 12:43 – 2026-12-07 00:34 PST, at commit `25f716a` |
 | Earlier benchmark | The same 240 runs on 2026-12-05, before the two fixes in §2.1. Kept as `20261205T*` files and quoted as "before the fix" |
 
 **Metric definitions** (`evals/metrics.py`):
@@ -63,12 +63,12 @@ are.
 Two fixes were made after the first benchmark. **Both were designed after looking at
 test-split failures**, so the after-fix numbers carry a risk of tuning to the test set.
 
-1. **F1 stop rule** (`src/disputedesk/agent/verifier.py`, `is_stalled`; commit `307ca25`).
+1. **F1 stop rule** (`src/disputedesk/agent/verifier.py`, `is_stalled`; commit `25f716a`).
    An "unsatisfiable" verdict that comes back with the same explanation and the same feedback
    after a re-plan is final, and the graph goes to `decide` instead of re-planning again.
    This was failure mode 2 of the first benchmark (D-1016, D-1021, D-1033 ran out of budget).
 2. **Signature placeholder** (`src/disputedesk/schemas.py`, `DeliveryTracking`; commit
-   `95a751e`). "No signature required" is normalised to no signature. This was failure mode
+   `798d98d`). "No signature required" is normalised to no signature. This was failure mode
    3 (D-1038, run 2).
 
 Neither fix names a case, a dispute ID or a reason code, and neither changes the gold labels,
@@ -149,7 +149,7 @@ The judge cost $0.132 for 40 letters ($0.108 for 37 before).
 
 **Letter scores went down, and the fix is not the cause.** On the 37 disputes graded in both
 benchmarks, "grounded" fell from 4.32 to 3.84 and "no unsupported claims" from 4.30 to 3.59.
-- The drafting code and prompt did not change between the benchmarks (`git diff 95a751e 307ca25`
+- The drafting code and prompt did not change between the benchmarks (`git diff 798d98d 25f716a`
   touches only `verifier.py`, `graph.py`, `state.py` and `config.py`).
 - The new letters are longer: 274–303 characters on average per run, against 225–238 before.
   Longer letters make more claims, and more of them are unsupported. For example, the new

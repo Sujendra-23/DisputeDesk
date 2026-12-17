@@ -96,10 +96,9 @@ Memory commands: `disputedesk sync-outcomes` (read verdicts from PayPort),
 
 ## Deployment choice
 
-**Live on Google Cloud:** `https://34-11-160-249.sslip.io` (merchant web app), with the three
-sites at `https://shopdash.…`, `https://payport.…` and `https://parceltrack.…` on the same
-host. Logins are never committed. Grading uses the demo video, as the assignment specifies;
-for graders who also want to try the live site, the logins are in the Brightspace submission comment.
+**Deployed on Google Cloud for the demo (December 2026), since shut down.** It served the
+merchant web app and the three sites over HTTPS; `deploy/gcp/deploy.sh` recreates it. Logins are
+never committed.
 
 One Compute Engine VM (e2-standard-2, us-west1) runs the same Docker Compose stack as local
 development, plus Caddy for automatic Let's Encrypt HTTPS (`deploy/gcp/`). Only ports 80/443
@@ -115,7 +114,7 @@ Why one VM rather than serverless: an agent run lasts minutes and continues afte
 request returns (the UI polls the trace), Chromium needs ~1–2 GB, LangGraph checkpoints need
 a real Postgres, and the mock sites keep SQLite state. Cloud Run would throttle background
 CPU and lose site state on scale-to-zero, and Cloud SQL alone costs more than the VM's share
-of the work. The VM costs about $1.60/day and is stopped after grading.
+of the work. The VM cost about $1.60/day while it ran.
 
 Why self-hosted sites: the agent must act on web apps it does not own; using real merchant,
 carrier and processor accounts is impossible for a class project and unsafe for an agent that
